@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ca475"/>
+      <stop offset="1" stop-color="#4f996c"/>
+    </linearGradient>
+    <linearGradient id="leftLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#91cda0"/>
+      <stop offset="1" stop-color="#69b584"/>
+    </linearGradient>
+    <linearGradient id="rightLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#70b987"/>
+      <stop offset="1" stop-color="#3f9868"/>
+    </linearGradient>
+	
+	<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#faf6ed"/>
+      <stop offset="1" stop-color="#f2ecdd"/>
+    </linearGradient>
+    <filter id="tileShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- Soft cast shadow and rounded ivory tile -->
+  <rect x="25" y="27" width="462" height="462" rx="96" fill="#b9ad91" opacity=".17" filter="url(#tileShadow)"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#tile)" stroke="#eee7d8" stroke-width="10"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="255.5" cy="397.5" rx="110" ry="19.5" fill="#d9d0bc" opacity=".78"/>
+  <ellipse cx="255.5" cy="397" rx="110" ry="19" fill="#ded5c2" opacity=".72"/>
+
+  <!-- Stem -->
+  <path d="M245 250
+           C245 242.8 249.7 238 256 238
+           C262.1 238 267 242.8 267 250
+           L267 396.5
+           C267 402.3 262.1 407 256 407
+           C249.8 407 245 402.3 245 396.5 Z"
+        fill="url(#stem)"/>
+
+  <!-- Left leaf -->
+  <path d="M252 291
+           C218 296 179 289 153 266
+           C130 245 117 220 114 194
+           C147 190 180 197 205 214
+           C231 232 246 259 252 291 Z"
+        fill="url(#leftLeaf)"/>
+
+  <!-- Right leaf -->
+  <path d="M255 251
+           C258 222 269 192 290 169
+           C315 144 350 138 393 138
+           C391 178 377 211 351 231
+           C326 250 291 254 255 251 Z"
+        fill="url(#rightLeaf)"/>
+
+  <!-- Small floating accents -->
+  <circle cx="378" cy="120" r="14" fill="#efa0b5"/>
+  <circle cx="410" cy="160" r="8" fill="#f3c45f"/>
+</svg>
