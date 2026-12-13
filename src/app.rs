@@ -2302,16 +2302,6 @@ impl Ui {
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            Self::m_label(ui, "QUICK ADD TIPS");
-                            if self.m_item(ui, ctx, Some("clock"), None, "“Gym 6pm” sets a time", false, false, true) {
-                                self.focus_add = true;
-                                close = true;
-                            }
-                            if self.m_item(ui, ctx, Some("flag"), None, "“Pay rent !high” sets priority", false, false, true) {
-                                self.focus_add = true;
-                                close = true;
-                            }
-                            Self::m_sep(ui);
                             if self.m_item(ui, ctx, Some("quit"), None, "Quit ToDo-App", false, true, true) {
                                 self.acts.push(Act::Quit);
                                 close = true;
