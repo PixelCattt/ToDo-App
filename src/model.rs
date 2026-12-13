@@ -1,4 +1,4 @@
-//! The data model, identical on disk to the Electron app's `todo.json`.
+//! The data model stored in `todo.json`.
 //!
 //! Unknown fields are kept (`extra`) so a file written by a newer or older build round-trips.
 
@@ -237,13 +237,12 @@ pub struct State {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NormalizeError {
-    /// The source app crashed on boot with no categories (`S.categories[0].id`). The port treats it
-    /// as an unreadable file instead, and never overwrites it.
+    /// A file with no categories is treated as unreadable and is never overwritten.
     NoCategories,
 }
 
 impl State {
-    /// What `init()` does to freshly loaded data.
+    /// Normalize freshly loaded data.
     pub fn normalize(&mut self) -> Result<(), NormalizeError> {
         if !self.categories.iter().any(|c| c.id == self.active_cat) {
             match self.categories.first() {

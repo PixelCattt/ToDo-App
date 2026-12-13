@@ -86,7 +86,7 @@ pub fn iso_timestamp(epoch_ms: i64) -> String {
     )
 }
 
-/// `new Date().toISOString().slice(0, 10)`.
+/// Formats the UTC date as `YYYY-MM-DD`.
 pub fn utc_day(epoch_ms: i64) -> String {
     iso_timestamp(epoch_ms)[..10].to_string()
 }

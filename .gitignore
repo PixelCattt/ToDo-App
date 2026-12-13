@@ -1,40 +1,19 @@
-# OS / editor junk
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Node / Electron deps
-node_modules/
-electron/node_modules/
-
-# Package-manager logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Build / package output
-dist/
+# Build Files
 out/
-release/
-electron/dist/
-electron/out/
-electron/release/
-
-# Rust build artifacts
+dist/
 target/
-rust/target/
-**/*.rs.bk
+release/
 
-# Logs / runtime
-*.log
-
-# Local env files
+# ENV Files
 .env
 .env.local
 .env.*.local
 
-# IDE
+# Log Files
+*.log
+*.log.old
+
+# IDE Junk
 .vs/
 .idea/
 .vscode/

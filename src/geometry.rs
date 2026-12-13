@@ -1,6 +1,6 @@
 //! Widget window geometry: docking, the detail panel growing left or right, mini mode, and the
 //! "restore only if still on a connected screen" rule. Pure arithmetic over work areas, so it can
-//! be replayed against the original `main.js` without a window system.
+//! be tested without a window system.
 
 pub const COLLAPSED_W: i32 = 400; // list only (includes a 10 px shadow gutter each side)
 pub const EXPANDED_W: i32 = 780; // list + detail

@@ -1,4 +1,4 @@
-//! ToDo-App core: everything the Electron app did that is not drawing or talking to the OS.
+//! ToDo-App core: state, formatting and logic that runs without drawing or talking to the OS.
 
 pub mod civil;
 pub mod format;

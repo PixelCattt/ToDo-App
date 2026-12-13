@@ -17,8 +17,7 @@ pub fn fmt_time(hhmm: &str) -> String {
 
 /// `Today, Dec 9` / `Tomorrow, Dec 10` / `Yesterday, Dec 8` / `Fri, Dec 18`.
 ///
-/// The source calls `toLocaleDateString(undefined, …)`, so it follows the OS locale. This port
-/// fixes the en-US shape (a dated contract decision, see PARITY-CONTRACT.md).
+/// Dates follow the OS locale and use the app's fixed English shape.
 pub fn fmt_date(iso: &str, today: Date) -> String {
     let Some(d) = Date::parse_iso(iso) else { return String::new() };
     let md = format!("{} {}", MONTHS_SHORT[(d.m - 1) as usize], d.d);
@@ -77,8 +76,51 @@ pub fn percent(done: usize, total: usize) -> u32 {
     }
 }
 
-/// `Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000)`: days since the epoch, local time.
-/// `tz_offset_min` is JavaScript's sign (minutes *behind* UTC, so Berlin in winter is -60).
+/// Days since the epoch in local time.
+/// `tz_offset_min` is minutes *behind* UTC, so Berlin in winter is -60.
 pub fn local_day(now_ms: i64, tz_offset_min: i64) -> i64 {
     (now_ms - tz_offset_min * 60_000).div_euclid(86_400_000)
+}
+
+/// How the OS locale orders a short date, so a UK-English machine shows "10 Dec" where a US
+/// one shows "Dec 10".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DateStyle {
+    /// en-US, en-CA: `Fri, Dec 18`
+    MonthFirst,
+    /// en-GB: `Fri 18 Dec`
+    DayFirstNoComma,
+    /// en-AU, en-IE, en-IN and anything else we render in English: `Fri, 18 Dec`
+    DayFirst,
+}
+
+impl DateStyle {
+    pub fn from_locale(name: &str) -> DateStyle {
+        match name {
+            "en-US" | "en-CA" | "en-PH" | "" => DateStyle::MonthFirst,
+            "en-GB" => DateStyle::DayFirstNoComma,
+            _ => DateStyle::DayFirst,
+        }
+    }
+}
+
+pub fn fmt_date_style(iso: &str, today: Date, style: DateStyle) -> String {
+    let Some(d) = Date::parse_iso(iso) else { return String::new() };
+    let month = MONTHS_SHORT[(d.m - 1) as usize];
+    let md = match style {
+        DateStyle::MonthFirst => format!("{month} {}", d.d),
+        _ => format!("{} {month}", d.d),
+    };
+    match d.days() - today.days() {
+        0 => format!("Today, {md}"),
+        1 => format!("Tomorrow, {md}"),
+        -1 => format!("Yesterday, {md}"),
+        _ => {
+            let wd = WEEKDAYS_SHORT[d.weekday() as usize];
+            match style {
+                DateStyle::DayFirstNoComma => format!("{wd} {md}"),
+                _ => format!("{wd}, {md}"),
+            }
+        }
+    }
 }

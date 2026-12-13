@@ -1,5 +1,5 @@
-//! State operations, one for each mutation the renderer performs. Each returns what its Undo
-//! toast needs, and none of them touches the clock: callers pass `now_ms` and `today`.
+//! State operations. Each returns what its Undo toast needs, and none of them touches the clock:
+//! callers pass `now_ms` and `today`.
 
 use crate::js::js_trim;
 use crate::model::*;
@@ -39,7 +39,7 @@ pub fn normalize_icon(value: &str) -> &str {
 
 thread_local! { static COUNTER: Cell<u64> = const { Cell::new(0) }; }
 
-/// `Math.random().toString(36).slice(2, 10)`: eight base-36 characters.
+/// Eight base-36 characters.
 pub fn uid() -> String {
     let n = COUNTER.with(|c| {
         c.set(c.get() + 1);

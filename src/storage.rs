@@ -1,6 +1,6 @@
-//! Persistence: `todo.json`, `window.json`, rolling and daily backups, and `nest.log`.
+//! Persistence: `todo.json`, `window.json`, rolling and daily backups, and `app.log`.
 //!
-//! Behaviour follows `main.js`: every file operation is retried with backoff (antivirus and
+//! Every file operation is retried with backoff (antivirus and
 //! indexing can briefly lock files after sign-in), writes go through a `.tmp` file and a rename,
 //! a rename that stays blocked falls back to writing in place, and a data file that exists but
 //! cannot be read is never replaced by a fresh one.
@@ -120,7 +120,7 @@ impl Store {
                 serde_json::from_str::<Value>(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
             });
             let Ok(raw) = parsed else { continue };
-            // Same acceptance test as the source: an object with `categories` and `tasks` arrays.
+            // Accept only an object with `categories` and `tasks` arrays.
             let shaped = raw.get("categories").is_some_and(Value::is_array) && raw.get("tasks").is_some_and(Value::is_array);
             if !shaped {
                 continue;
@@ -187,7 +187,7 @@ pub fn system_now_ms() -> i64 {
 
 // ---------------------------------------------------------------- window.json
 
-/// `window.json`, kept as a loose object so unknown keys survive and JavaScript truthiness rules
+/// `window.json`, kept as a loose object so unknown keys survive and truthiness checks
 /// (`!prefs.v2`, `prefs.autoStart !== false`) stay literal.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Prefs(pub Map<String, Value>);

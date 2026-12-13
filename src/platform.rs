@@ -30,12 +30,14 @@ mod imp {
     }
 
     unsafe extern "system" fn collect(m: HMONITOR, _: HDC, _: *mut RECT, data: LPARAM) -> i32 {
-        let out = &mut *(data as *mut Vec<(Rect, bool)>);
-        let mut mi: MONITORINFO = std::mem::zeroed();
-        mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
-        if GetMonitorInfoW(m, &mut mi) != 0 {
-            let r = mi.rcWork;
-            out.push((Rect::new(r.left, r.top, r.right - r.left, r.bottom - r.top), mi.dwFlags & MONITORINFOF_PRIMARY != 0));
+        unsafe {
+            let out = &mut *(data as *mut Vec<(Rect, bool)>);
+            let mut mi: MONITORINFO = std::mem::zeroed();
+            mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            if GetMonitorInfoW(m, &mut mi) != 0 {
+                let r = mi.rcWork;
+                out.push((Rect::new(r.left, r.top, r.right - r.left, r.bottom - r.top), mi.dwFlags & MONITORINFOF_PRIMARY != 0));
+            }
         }
         TRUE
     }
@@ -84,6 +86,17 @@ mod imp {
     pub fn open_folder(path: &std::path::Path) {
         let _ = std::process::Command::new("explorer").arg(path).spawn();
     }
+
+    /// The user's regional date order ("en-GB" → day first).
+    pub fn locale_name() -> String {
+        use windows_sys::Win32::Globalization::GetUserDefaultLocaleName;
+        let mut buf = [0u16; 85];
+        let n = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
+        if n <= 1 {
+            return String::new();
+        }
+        String::from_utf16_lossy(&buf[..(n as usize - 1)])
+    }
 }
 
 #[cfg(not(windows))]
@@ -100,6 +113,9 @@ mod imp {
     pub fn set_topmost(_: isize, _: bool) {}
     pub fn open_folder(path: &std::path::Path) {
         let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+    }
+    pub fn locale_name() -> String {
+        std::env::var("LANG").unwrap_or_default().split('.').next().unwrap_or("").replace('_', "-")
     }
 }
 

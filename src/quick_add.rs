@@ -1,8 +1,8 @@
 //! Quick-add parsing: `Gym 6pm`, `Standup at 9:30am`, `Review 17:00`, `Pay rent !high`.
 //!
-//! The source patterns are JavaScript regexes, where `\d` and `\b` are ASCII-only, `\s` is the JS
+//! Patterns are written out explicitly: `\d` and `\b` are ASCII-only, `\s` covers the full
 //! whitespace set, and the `i` flag folds ASCII only. The Rust `regex` crate is Unicode-aware by
-//! default, so every class below is spelled out to keep behaviour identical.
+//! default, so every class below is spelled out to keep parsing consistent.
 
 use crate::js::{js_trim, WS};
 use regex::Regex;
@@ -32,7 +32,7 @@ fn re_ampm() -> &'static Regex {
 
 fn re_24h() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    // The source's 24-hour pattern has no `i` flag, so `AT 17:00` keeps its `AT`.
+    // The 24-hour pattern is case-sensitive, so `AT 17:00` keeps its `AT`.
     R.get_or_init(|| {
         Regex::new(&format!(r"{WS}+(?:at{WS}+)?([01]?[0-9]|2[0-3]):([0-5][0-9]){WS}*$")).unwrap()
     })
@@ -50,7 +50,7 @@ pub fn parse_quick_add(text: &str) -> Parsed {
             "med" | "medium" => "medium",
             _ => "low",
         };
-        // JS `String.replace(string, '')` removes the first occurrence of the matched text.
+        // Remove only the first occurrence of the matched text.
         title = title.replacen(&whole, "", 1);
     }
 
