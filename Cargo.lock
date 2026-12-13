@@ -2867,6 +2867,7 @@ dependencies = [
  "eframe",
  "global-hotkey",
  "image",
+ "once_cell",
  "regex",
  "resvg",
  "serde",

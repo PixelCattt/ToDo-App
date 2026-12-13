@@ -1,9 +1,46 @@
 //! Display formatting: times, dates, tag colours, greeting, daily scene.
 
-use crate::civil::{Date, MONTHS_SHORT, WEEKDAYS_SHORT};
+use crate::civil::Date;
+use crate::lang::{t, tr};
 
-/// `9:05 AM` from `09:05`. Malformed input (the time picker never produces any) gives "".
-pub fn fmt_time(hhmm: &str) -> String {
+/// System-provided date/time formatting data. Populated by the binary crate from OS APIs.
+#[derive(Clone, Default)]
+pub struct SystemDateFmt {
+    pub month_names: [&'static str; 12],
+    pub abbreviated_month_names: [&'static str; 12],
+    pub weekday_names: [&'static str; 7],
+    pub abbreviated_weekday_names: [&'static str; 7],
+    pub am_designator: &'static str,
+    pub pm_designator: &'static str,
+    pub time_separator: &'static str,
+    pub short_date_format: &'static str,
+    pub time_format: &'static str,
+    pub date_is_month_first: bool,
+}
+
+impl SystemDateFmt {
+    /// English fallback.
+    pub fn english() -> Self {
+        Self {
+            month_names: ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"],
+            abbreviated_month_names: ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            weekday_names: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            abbreviated_weekday_names: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            am_designator: "AM",
+            pm_designator: "PM",
+            time_separator: ":",
+            short_date_format: "M/d/yyyy",
+            time_format: "h:mm tt",
+            date_is_month_first: true,
+        }
+    }
+}
+
+/// `9:05 AM` from `09:05`. Uses the system's time format, AM/PM designators and
+/// time separator. Malformed input (the time picker never produces any) gives "".
+pub fn fmt_time(fmt: &SystemDateFmt, hhmm: &str) -> String {
     if hhmm.is_empty() {
         return String::new();
     }
@@ -12,20 +49,40 @@ pub fn fmt_time(hhmm: &str) -> String {
     let (Ok(h), Ok(m)) = (h.trim().parse::<i64>(), m.trim().parse::<i64>()) else {
         return String::new();
     };
-    format!("{}:{:02} {}", ((h + 11) % 12) + 1, m, if h < 12 { "AM" } else { "PM" })
+
+    let use_ampm = fmt.time_format.to_lowercase().contains('t');
+    let sep = if fmt.time_separator.is_empty() { ":" } else { fmt.time_separator };
+
+    if use_ampm {
+        let ampm = if h < 12 { fmt.am_designator } else { fmt.pm_designator };
+        let ampm = if ampm.is_empty() {
+            if h < 12 { "AM" } else { "PM" }
+        } else { ampm };
+        let h12 = ((h + 11) % 12) + 1;
+        format!("{h12}{sep}{m:02} {ampm}")
+    } else {
+        format!("{h:02}{sep}{m:02}")
+    }
 }
 
 /// `Today, Dec 9` / `Tomorrow, Dec 10` / `Yesterday, Dec 8` / `Fri, Dec 18`.
-///
-/// Dates follow the OS locale and use the app's fixed English shape.
-pub fn fmt_date(iso: &str, today: Date) -> String {
+/// Uses the system's month names, weekday names and date order.
+pub fn fmt_date(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date) -> String {
     let Some(d) = Date::parse_iso(iso) else { return String::new() };
-    let md = format!("{} {}", MONTHS_SHORT[(d.m - 1) as usize], d.d);
+    let month = fmt.month_names[d.m as usize - 1];
+    let md = if fmt.date_is_month_first {
+        format!("{} {}", month, d.d)
+    } else {
+        format!("{} {}", d.d, month)
+    };
     match d.days() - today.days() {
-        0 => format!("Today, {md}"),
-        1 => format!("Tomorrow, {md}"),
-        -1 => format!("Yesterday, {md}"),
-        _ => format!("{}, {md}", WEEKDAYS_SHORT[d.weekday() as usize]),
+        0 => tr(translation_locale, "date.today_full", &[("md", &md)]),
+        1 => tr(translation_locale, "date.tomorrow_full", &[("md", &md)]),
+        -1 => tr(translation_locale, "date.yesterday_full", &[("md", &md)]),
+        _ => {
+            let wd = fmt.weekday_names[d.weekday() as usize];
+            tr(translation_locale, "date.weekday_full", &[("weekday", wd), ("md", &md)])
+        }
     }
 }
 
@@ -50,17 +107,19 @@ pub fn tag_color(name: &str) -> (&'static str, &'static str) {
     TAG_COLORS[(h % 6) as usize]
 }
 
-/// (greeting, is_sun) for an hour 0..=23.
-pub fn greeting(hour: u32) -> (&'static str, bool) {
-    if hour < 12 {
-        ("Good morning", true)
+/// (greeting, is_sun) for an hour 0..=23. Greeting text follows the translation locale,
+/// not the system date locale.
+pub fn greeting(translation_locale: &str, hour: u32) -> (&'static str, bool) {
+    let key = if hour < 12 {
+        "greeting.morning"
     } else if hour < 17 {
-        ("Good afternoon", false)
+        "greeting.afternoon"
     } else if hour < 21 {
-        ("Good evening", false)
+        "greeting.evening"
     } else {
-        ("Good night", false)
-    }
+        "greeting.night"
+    };
+    (t(translation_locale, key), hour < 17)
 }
 
 /// Footer scene for a local day count (days since the epoch in local time) plus the click offset.
@@ -82,44 +141,52 @@ pub fn local_day(now_ms: i64, tz_offset_min: i64) -> i64 {
     (now_ms - tz_offset_min * 60_000).div_euclid(86_400_000)
 }
 
-/// How the OS locale orders a short date, so a UK-English machine shows "10 Dec" where a US
-/// one shows "Dec 10".
+/// How the OS locale orders a short date.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateStyle {
-    /// en-US, en-CA: `Fri, Dec 18`
+    /// Month first: `Dec 18`
     MonthFirst,
-    /// en-GB: `Fri 18 Dec`
+    /// Day first, no comma: `18 Dec`
     DayFirstNoComma,
-    /// en-AU, en-IE, en-IN and anything else we render in English: `Fri, 18 Dec`
+    /// Day first, comma: `18, Dec`
     DayFirst,
 }
 
 impl DateStyle {
-    pub fn from_locale(name: &str) -> DateStyle {
-        match name {
-            "en-US" | "en-CA" | "en-PH" | "" => DateStyle::MonthFirst,
-            "en-GB" => DateStyle::DayFirstNoComma,
-            _ => DateStyle::DayFirst,
+    /// Derive date order from the system's short date format pattern.
+    pub fn from_pattern(pattern: &str) -> DateStyle {
+        if pattern.is_empty() {
+            return DateStyle::MonthFirst;
+        }
+        let m_pos = pattern.find('M').unwrap_or(usize::MAX);
+        let d_pos = pattern.find('d').unwrap_or(usize::MAX);
+        if m_pos < d_pos {
+            DateStyle::MonthFirst
+        } else if pattern.contains(", ") {
+            DateStyle::DayFirst
+        } else {
+            DateStyle::DayFirstNoComma
         }
     }
 }
 
-pub fn fmt_date_style(iso: &str, today: Date, style: DateStyle) -> String {
+/// Format a date using the system's date style and localized month/weekday names.
+pub fn fmt_date_style(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date, style: DateStyle) -> String {
     let Some(d) = Date::parse_iso(iso) else { return String::new() };
-    let month = MONTHS_SHORT[(d.m - 1) as usize];
+    let month = fmt.month_names[d.m as usize - 1];
     let md = match style {
         DateStyle::MonthFirst => format!("{month} {}", d.d),
         _ => format!("{} {month}", d.d),
     };
     match d.days() - today.days() {
-        0 => format!("Today, {md}"),
-        1 => format!("Tomorrow, {md}"),
-        -1 => format!("Yesterday, {md}"),
+        0 => tr(translation_locale, "date.today_full", &[("md", &md)]),
+        1 => tr(translation_locale, "date.tomorrow_full", &[("md", &md)]),
+        -1 => tr(translation_locale, "date.yesterday_full", &[("md", &md)]),
         _ => {
-            let wd = WEEKDAYS_SHORT[d.weekday() as usize];
+            let wd = fmt.weekday_names[d.weekday() as usize];
             match style {
-                DateStyle::DayFirstNoComma => format!("{wd} {md}"),
-                _ => format!("{wd}, {md}"),
+                DateStyle::DayFirstNoComma => tr(translation_locale, "date.day_first_no_comma", &[("wd", wd), ("md", &md)]),
+                _ => tr(translation_locale, "date.weekday_month", &[("wd", wd), ("md", &md)]),
             }
         }
     }

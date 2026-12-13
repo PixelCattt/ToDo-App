@@ -25,6 +25,47 @@ fn data_dir() -> PathBuf {
 
 fn main() {
     platform::set_dpi_aware();
+    let locale = "en-US";
+    let date_fmt = {
+        let mn = platform::month_names();
+        let amn = platform::abbreviated_month_names();
+        let wn = platform::weekday_names();
+        let awn = platform::abbreviated_weekday_names();
+        let ad = platform::am_designator();
+        let pd = platform::pm_designator();
+        let ts = platform::time_separator();
+        let sdf = platform::short_date_format();
+        let tf = platform::time_format();
+        let month_first = {
+            let m = sdf.find('M').unwrap_or(usize::MAX);
+            let d = sdf.find('d').unwrap_or(usize::MAX);
+            m < d
+        };
+        let mut mn_arr: [&'static str; 12] = [""; 12];
+        let mut amn_arr: [&'static str; 12] = [""; 12];
+        let mut wn_arr: [&'static str; 7] = [""; 7];
+        let mut awn_arr: [&'static str; 7] = [""; 7];
+        for i in 0..12 {
+            mn_arr[i] = &*Box::leak(mn[i].clone().into_boxed_str());
+            amn_arr[i] = &*Box::leak(amn[i].clone().into_boxed_str());
+        }
+        for i in 0..7 {
+            wn_arr[i] = &*Box::leak(wn[i].clone().into_boxed_str());
+            awn_arr[i] = &*Box::leak(awn[i].clone().into_boxed_str());
+        }
+        todo_app::format::SystemDateFmt {
+            month_names: mn_arr,
+            abbreviated_month_names: amn_arr,
+            weekday_names: wn_arr,
+            abbreviated_weekday_names: awn_arr,
+            am_designator: &*Box::leak(ad.clone().into_boxed_str()),
+            pm_designator: &*Box::leak(pd.clone().into_boxed_str()),
+            time_separator: &*Box::leak(ts.clone().into_boxed_str()),
+            short_date_format: &*Box::leak(sdf.clone().into_boxed_str()),
+            time_format: &*Box::leak(tf.clone().into_boxed_str()),
+            date_is_month_first: month_first,
+        }
+    };
     let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
 
     // second launch: bring the running widget to the front and exit
@@ -74,7 +115,7 @@ fn main() {
     let state: Option<State> = match loaded {
         Loaded::Ok(s) => Some(s),
         Loaded::Empty => {
-            let s = State::seed(&clock.today_iso(), clock.now_ms);
+            let s = State::seed(&clock.today_iso(), clock.now_ms, &locale);
             saver.submit(s.clone());
             Some(s)
         }
@@ -110,7 +151,7 @@ fn main() {
     }
     let options = eframe::NativeOptions { viewport: vp, ..Default::default() };
     let sh = shared.clone();
-    let result = eframe::run_native(platform::WINDOW_TITLE, options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, sh, state)))));
+    let result = eframe::run_native(platform::WINDOW_TITLE, options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, sh, state, &locale, date_fmt)))));
     shared.saver.flush();
     drop(instance);
     if let Err(e) = result {

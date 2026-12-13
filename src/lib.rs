@@ -10,3 +10,4 @@ pub mod quick_add;
 pub mod scenes;
 pub mod sort;
 pub mod storage;
+pub mod lang;

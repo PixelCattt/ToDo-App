@@ -26,11 +26,11 @@ impl Status {
             Status::Done => Some("done"),
         }
     }
-    pub fn label(self) -> &'static str {
+    pub fn label(self, locale: &str) -> &'static str {
         match self {
-            Status::Progress => "In progress",
-            Status::Done => "Completed",
-            _ => "To do",
+            Status::Progress => crate::lang::t(locale, "status.progress"),
+            Status::Done => crate::lang::t(locale, "status.done"),
+            _ => crate::lang::t(locale, "status.todo"),
         }
     }
     fn is_missing(&self) -> bool {
@@ -86,12 +86,12 @@ impl Priority {
             Priority::None => "none",
         }
     }
-    pub fn label(self) -> &'static str {
+    pub fn label(self, locale: &str) -> &'static str {
         match self {
-            Priority::High => "High",
-            Priority::Medium => "Medium",
-            Priority::Low => "Low",
-            Priority::None => "None",
+            Priority::High => crate::lang::t(locale, "priority.high"),
+            Priority::Medium => crate::lang::t(locale, "priority.medium"),
+            Priority::Low => crate::lang::t(locale, "priority.low"),
+            Priority::None => crate::lang::t(locale, "priority.none"),
         }
     }
     pub fn color(self) -> [u8; 3] {

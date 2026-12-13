@@ -6,6 +6,7 @@
 use crate::art;
 use crate::fx::{self, ease, fade, mix, spring};
 use crate::platform;
+use todo_app::lang::{t as lang_t, tr as lang_tr};
 use crate::shell::Shared;
 use eframe::egui::{self, Align2, Color32, FontFamily, FontId, Key, Pos2, Rect, RichText, Rounding, Sense, Shape, Stroke, Vec2};
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
@@ -14,12 +15,12 @@ use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use todo_app::civil::{Date, MONTHS_LONG};
+use todo_app::civil::Date;
 use todo_app::format::*;
 use todo_app::geometry::{Side, COLLAPSED_W, EXPANDED_W};
 use todo_app::model::*;
 use todo_app::ops::{normalize_icon, Deleted, DeletedCategory, ICONS};
-use todo_app::scenes::{ALL_DONE_LINES, SCENES};
+use todo_app::scenes::SCENES;
 use todo_app::sort::{sort_active, sort_done};
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -182,52 +183,7 @@ fn tray_icon_image() -> Option<tray_icon::Icon> {
     tray_icon::Icon::from_rgba(rgba, w, h).ok()
 }
 
-fn icon_svg(name: &str) -> &'static [u8] {
-    match name {
-        "bag" => include_bytes!("../assets/icons/bag.svg"),
-        "books" => include_bytes!("../assets/icons/books.svg"),
-        "brain" => include_bytes!("../assets/icons/brain.svg"),
-        "cat" => include_bytes!("../assets/icons/cat.svg"),
-        "check" => include_bytes!("../assets/icons/check.svg"),
-        "cloud-and-sun" => include_bytes!("../assets/icons/cloud-and-sun.svg"),
-        "command" => include_bytes!("../assets/icons/command.svg"),
-        "controller" => include_bytes!("../assets/icons/controller.svg"),
-        "evening" => include_bytes!("../assets/icons/evening.svg"),
-        "finance" => include_bytes!("../assets/icons/finance.svg"),
-        "flag" => include_bytes!("../assets/icons/flag.svg"),
-        "folder" => include_bytes!("../assets/icons/folder.svg"),
-        "hamburger" => include_bytes!("../assets/icons/hamburger.svg"),
-        "health" => include_bytes!("../assets/icons/health.svg"),
-        "heart" => include_bytes!("../assets/icons/heart.svg"),
-        "house" => include_bytes!("../assets/icons/house.svg"),
-        "light-bulb" => include_bytes!("../assets/icons/light-bulb.svg"),
-        "mark-cup" => include_bytes!("../assets/icons/mark-cup.svg"),
-        "mark-flower" => include_bytes!("../assets/icons/mark-flower.svg"),
-        "mark-heart" => include_bytes!("../assets/icons/mark-heart.svg"),
-        "mark-heart-outline" => include_bytes!("../assets/icons/mark-heart-outline.svg"),
-        "mark-moon" => include_bytes!("../assets/icons/mark-moon.svg"),
-        "mark-star" => include_bytes!("../assets/icons/mark-star.svg"),
-        "mark-triangle" => include_bytes!("../assets/icons/mark-triangle.svg"),
-        "morning" => include_bytes!("../assets/icons/morning.svg"),
-        "move-left" => include_bytes!("../assets/icons/move-left.svg"),
-        "move-right" => include_bytes!("../assets/icons/move-right.svg"),
-        "notes" => include_bytes!("../assets/icons/notes.svg"),
-        "paper" => include_bytes!("../assets/icons/paper.svg"),
-        "paper-plane" => include_bytes!("../assets/icons/paper-plane.svg"),
-        "pen" => include_bytes!("../assets/icons/pen.svg"),
-        "person" => include_bytes!("../assets/icons/person.svg"),
-        "pin" => include_bytes!("../assets/icons/pin.svg"),
-        "plant" => include_bytes!("../assets/icons/plant.svg"),
-        "quit" => include_bytes!("../assets/icons/quit.svg"),
-        "sparkles" => include_bytes!("../assets/icons/sparkles.svg"),
-        "suitcase" => include_bytes!("../assets/icons/suitcase.svg"),
-        "target" => include_bytes!("../assets/icons/target.svg"),
-        "trash1" => include_bytes!("../assets/icons/trash1.svg"),
-        "trash2" => include_bytes!("../assets/icons/trash2.svg"),
-        "clock" => include_bytes!("../assets/icons/clock.svg"),
-        _ => include_bytes!("../assets/icons/notes.svg"),
-    }
-}
+include!(concat!(env!("GEN_DIR"), "/icons_generated.rs"));
 
 /// A cached texture for an SVG at a pixel size (crisp at any display scale).
 fn svg_texture(ctx: &egui::Context, key: &str, svg: &[u8], px: u32) -> Option<egui::TextureHandle> {
@@ -449,6 +405,7 @@ enum Popup {
     Priority(String),
     Date(String, Date),
     Time(String),
+    Language,
 }
 
 enum Act {
@@ -477,6 +434,7 @@ enum Act {
     UndoLast,
     SetDate(String, String),
     SetTime(String, String),
+    SetLanguage(String),
 }
 
 /// A row that has left the data but is still animating out.
@@ -513,6 +471,9 @@ struct Ui {
     acts: Vec<Act>,
     clock: Clock,
     date_style: DateStyle,
+    locale: String,
+    language: String,
+    date_fmt: todo_app::format::SystemDateFmt,
     ignore_frames: u8,
     moving_since: Option<Instant>,
     // ---- animation state (all times are `ctx.input(|i| i.time)` seconds)
@@ -559,7 +520,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>, sh: Arc<Shared>, state: Option<State>) -> App {
+    pub fn new(cc: &eframe::CreationContext<'_>, sh: Arc<Shared>, state: Option<State>, locale: &str, date_fmt: todo_app::format::SystemDateFmt) -> App {
         load_fonts(&cc.egui_ctx);
         let mut style = (*cc.egui_ctx.style()).clone();
         style.visuals = egui::Visuals::light();
@@ -585,16 +546,16 @@ impl App {
         // screenshots) skip them because the tray needs a GTK main loop there.
         if cfg!(windows) {
             let menu = Menu::new();
-            let show = MenuItem::new("Show ToDo-App", true, None);
-            let hide = MenuItem::new("Hide", true, None);
-            let auto = CheckMenuItem::new("Start with Windows", true, sh.autostart(), None);
-            let pin = CheckMenuItem::new("Always on top", true, sh.pinned(), None);
-            let reset = MenuItem::new("Reset position", true, None);
-            let quit = MenuItem::new("Quit", true, None);
+            let show = MenuItem::new(lang_t(locale, "tray.show"), true, None);
+            let hide = MenuItem::new(lang_t(locale, "tray.hide"), true, None);
+            let auto = CheckMenuItem::new(lang_t(locale, "tray.autostart"), true, sh.autostart(), None);
+            let pin = CheckMenuItem::new(lang_t(locale, "tray.always_on_top"), true, sh.pinned(), None);
+            let reset = MenuItem::new(lang_t(locale, "tray.reset_position"), true, None);
+            let quit = MenuItem::new(lang_t(locale, "tray.quit"), true, None);
             let _ = menu.append_items(&[&show, &hide, &PredefinedMenuItem::separator(), &auto, &pin, &reset, &PredefinedMenuItem::separator(), &quit]);
             let (show_id, hide_id, auto_id, pin_id, reset_id, quit_id) = (show.id().clone(), hide.id().clone(), auto.id().clone(), pin.id().clone(), reset.id().clone(), quit.id().clone());
             if let Some(icon) = tray_icon_image() {
-                tray = TrayIconBuilder::new().with_tooltip("ToDo-App").with_icon(icon).with_menu(Box::new(menu)).with_menu_on_left_click(false).build().ok();
+                tray = TrayIconBuilder::new().with_tooltip(lang_t(locale, "app.title")).with_icon(icon).with_menu(Box::new(menu)).with_menu_on_left_click(false).build().ok();
             }
             tray_pin.replace(pin);
 
@@ -664,7 +625,10 @@ impl App {
                 drop_hint: None,
                 acts: vec![],
                 clock,
-                date_style: DateStyle::from_locale(&platform::locale_name()),
+                date_style: DateStyle::from_pattern(&date_fmt.short_date_format),
+                locale: locale.to_string(),
+                language: locale.to_string(),
+                date_fmt,
                 ignore_frames: 0,
                 moving_since: None,
                 t_start: t,
@@ -860,7 +824,7 @@ impl Ui {
                 Act::Pin => {
                     let on = !sh.pinned();
                     sh.set_pinned(on);
-                    self.toast(t, if on { "Pinned: stays above other apps" } else { "Unpinned: other apps can cover it" }, None);
+                    self.toast(t, if on { lang_t(&self.locale, "tray.pinned_tooltip") } else { lang_t(&self.locale, "tray.unpinned_tooltip") }, None);
                     continue;
                 }
                 Act::Hide => {
@@ -870,7 +834,13 @@ impl Ui {
                 Act::Quit => sh.quit(),
                 Act::AutoStart => {
                     let v = sh.set_autostart(!sh.autostart());
-                    self.toast(t, if v { "ToDo-App will open when you start your computer" } else { "Won’t open at startup" }, None);
+                    self.toast(t, if v { lang_t(&self.locale, "tray.autostart_on") } else { lang_t(&self.locale, "tray.autostart_off") }, None);
+                    continue;
+                }
+                Act::SetLanguage(lang) => {
+                    self.language = lang.clone();
+                    self.locale = lang.clone();
+                    self.toast(t, lang_t(&self.locale, "settings.change_language"), None);
                     continue;
                 }
                 Act::OpenData => {
@@ -914,19 +884,19 @@ impl Ui {
                             self.ghosts.push(Ghost { task: d.item.clone(), index, t0: t, delay: 0.0 });
                         }
                         let title: String = d.item.title.chars().take(28).collect();
-                        self.toast(t, format!("Deleted “{title}”"), Some(Undo::Task(d)));
+                        self.toast(t, lang_tr(&self.locale, "notification.deleted", &[("title", title.as_str())]), Some(Undo::Task(d)));
                     }
                 }
                 Act::Duplicate(id) => {
                     if let Some(new_id) = s.duplicate_task(&id, now) {
                         self.open_detail(ctx, sh, &new_id, t);
-                        self.toast(t, "Duplicated", None);
+                        self.toast(t, lang_t(&self.locale, "notification.duplicated"), None);
                     }
                 }
                 Act::MoveTo(id, cat) => {
                     s.move_task(&id, &cat);
                     let name = s.category(&cat).map(|c| c.name.clone()).unwrap_or_default();
-                    self.toast(t, format!("Moved to {name}"), None);
+                    self.toast(t, lang_tr(&self.locale, "notification.moved", &[("name", name.as_str())]), None);
                     if self.open_id.as_deref() == Some(&id) {
                         self.close_detail(t);
                     }
@@ -942,7 +912,7 @@ impl Ui {
                 }
                 Act::AddCat => {
                     let id = s.add_cat();
-                    self.rename = Some((id, "New list".into()));
+                    self.rename = Some((id, lang_t(&self.locale, "category.new").into()));
                     self.reset_epoch(t);
                 }
                 Act::CatIcon(id, icon) => s.set_cat_icon(&id, &icon),
@@ -952,9 +922,9 @@ impl Ui {
                         self.close_detail(t);
                         self.reset_epoch(t);
                         let name = d.category.name.clone();
-                        self.toast(t, format!("Deleted “{name}”"), Some(Undo::Cat(d)));
+                        self.toast(t, lang_tr(&self.locale, "category.deleted", &[("name", name.as_str())]), Some(Undo::Cat(d)));
                     }
-                    None => self.toast(t, "You need at least one list", None),
+                    None => self.toast(t, lang_t(&self.locale, "category.at_least_one"), None),
                 },
                 Act::ClearCompleted => match s.clear_completed() {
                     Some(before) => {
@@ -962,9 +932,9 @@ impl Ui {
                         if self.open_id.as_ref().is_some_and(|o| s.task(o).is_none()) {
                             self.close_detail(t);
                         }
-                        self.toast(t, format!("Cleared {n} completed"), Some(Undo::Tasks(before)));
+                        self.toast(t, lang_tr(&self.locale, "category.cleared", &[("n", &n.to_string())]), Some(Undo::Tasks(before)));
                     }
-                    None => self.toast(t, "Nothing to clear", None),
+                    None => self.toast(t, lang_t(&self.locale, "category.nothing_to_clear"), None),
                 },
                 Act::AddTask(text) => {
                     s.add_task(&text, &today, now);
@@ -1069,8 +1039,8 @@ impl Ui {
             None if !self.mini => {
                 let c = Pos2::new(list_col.center().x, list_col.top() + 80.0);
                 icon_at(&p, ctx, "paper", c, 36.0, 1.0, 0.0, 1.0);
-                txt(&p, c + Vec2::new(0.0, 40.0), Align2::CENTER_CENTER, "Couldn't open your tasks.", f_reg(14.0), INK);
-                txt(&p, c + Vec2::new(0.0, 62.0), Align2::CENTER_CENTER, "They're safe. Restart ToDo-App to try again.", f_reg(12.5), MUTED);
+                txt(&p, c + Vec2::new(0.0, 40.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.couldnt_open"), f_reg(14.0), INK);
+                txt(&p, c + Vec2::new(0.0, 62.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.safe_restart"), f_reg(12.5), MUTED);
             }
             None => {}
         }
@@ -1095,7 +1065,7 @@ impl Ui {
         let brand = txt(p, Pos2::new(logo.right() + 8.0, cy), Align2::LEFT_CENTER, "ToDo-App", f_semi(16.0), INK);
         if self.mini {
             if let Some(n) = open_left {
-                let s = if n > 0 { format!("{n} left") } else { "all done".to_string() };
+                let s = if n > 0 { lang_tr(&self.locale, "header.left", &[("n", &n.to_string())]) } else { lang_t(&self.locale, "header.all_done").to_string() };
                 txt(p, Pos2::new(brand.right() + 8.0, cy), Align2::LEFT_CENTER, &s, f_semi(12.0), MUTED);
             }
         }
@@ -1137,10 +1107,10 @@ impl Ui {
                 }
             }
             let tip = match kind {
-                0 => "Hide (Alt+Shift+T to bring back)",
-                1 => if self.mini { "Expand" } else { "Collapse" },
-                2 => if pinned { "Unpin (stop keeping on top)" } else { "Keep on top" },
-                _ => "Settings",
+                0 => lang_t(&self.locale, "window.hide_hotkey"),
+                1 => if self.mini { lang_t(&self.locale, "window.expand") } else { lang_t(&self.locale, "window.collapse") },
+                2 => if pinned { lang_t(&self.locale, "window.unpin_tooltip") } else { lang_t(&self.locale, "window.pin_tooltip") },
+                _ => lang_t(&self.locale, "window.settings"),
             };
             resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand);
             x -= 32.0;
@@ -1244,7 +1214,7 @@ impl Ui {
                 if resp.drag_started() {
                     self.drag_cat = Some(c.id.clone());
                 }
-                resp.on_hover_text("Drag to reorder · right-click for options").on_hover_cursor(egui::CursorIcon::PointingHand);
+                resp.on_hover_text(lang_t(&self.locale, "list.reorder_hint")).on_hover_cursor(egui::CursorIcon::PointingHand);
                 x += w + 8.0;
             }
             // the dashed "+" tab
@@ -1257,7 +1227,7 @@ impl Ui {
             p.rect_filled(r, Rounding::same(12.0), mix(PANEL, HOVER, hov));
             dashed_round_rect(p, r.shrink(0.5), 12.0, hex("#DDD9D0"));
             draw_plus(p, r.center(), 4.5, 1.4, 0.0, MUTED);
-            if resp.on_hover_text("New category").on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            if resp.on_hover_text(lang_t(&self.locale, "category.new_category")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 self.acts.push(Act::AddCat);
             }
         });
@@ -1332,7 +1302,7 @@ impl Ui {
         egui::ScrollArea::vertical().id_salt(("tasks", state.active_cat.clone())).auto_shrink([false, false]).show(&mut child, |ui| {
             let content_top = ui.cursor().min.y;
             if nothing {
-                self.empty_state(ui, ctx, p, w, "paper", 30.0, &["Nothing here yet.", "Add your first task below."], 30.0, t);
+                self.empty_state(ui, ctx, p, w, "paper", 30.0, &[lang_t(&self.locale, "empty.nothing_here"), lang_t(&self.locale, "empty.add_first_task")], 30.0, t);
                 return;
             }
             if rows.is_empty() {
@@ -1367,14 +1337,14 @@ impl Ui {
         p.rect_filled(r, Rounding::same(14.0), PANEL);
         p.rect_stroke(r.shrink(0.5), Rounding::same(14.0), Stroke::new(1.0_f32, LINE_SOFT));
         let st = state.stats();
-        let (greet, _) = greeting(self.clock.hour);
+        let (greet, _) = greeting(&self.locale, self.clock.hour);
         let h = self.clock.hour;
         let icon = if h < 12 { "morning" } else if h < 17 { "cloud-and-sun" } else { "evening" };
         let ic = Pos2::new(r.left() + 16.0 + 17.0, r.top() + 36.0);
         icon_at(p, ctx, icon, ic, 28.0, 1.0, 0.0, 1.0);
         let tx = r.left() + 16.0 + 34.0 + 12.0;
         txt(p, Pos2::new(tx, r.top() + 27.0), Align2::LEFT_CENTER, greet, f_semi(18.0), INK);
-        let sub = if st.total > 0 { format!("{} of {} tasks completed", st.done, st.total) } else { "No tasks yet".to_string() };
+        let sub = if st.total > 0 { lang_tr(&self.locale, "stats.completed", &[("n", &st.done.to_string()), ("total", &st.total.to_string())]) } else { lang_t(&self.locale, "stats.no_tasks").to_string() };
         txt(p, Pos2::new(tx, r.top() + 49.0), Align2::LEFT_CENTER, &sub, f_reg(12.0), MUTED);
 
         // progress bar: the fill springs to its new width
@@ -1449,7 +1419,7 @@ impl Ui {
         let col = mix(MUTED, INK2, hov);
         let rot = fx::tween(ctx, id.with("o"), open, 0.3, spring);
         draw_chevron(&pp, Pos2::new(r.left() + 8.0 + 7.0, r.center().y), 14.0, rot * std::f32::consts::FRAC_PI_2, 1.3, col);
-        let label = txt(&pp, Pos2::new(r.left() + 8.0 + 14.0 + 6.0, r.center().y), Align2::LEFT_CENTER, "Completed", f_semi(12.5), col);
+        let label = txt(&pp, Pos2::new(r.left() + 8.0 + 14.0 + 6.0, r.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "status.done"), f_semi(12.5), col);
         let ns = n.to_string();
         let nw = text_width(&pp, &ns, f_reg(11.0));
         let badge = Rect::from_min_size(Pos2::new(label.right() + 6.0, r.center().y - 9.0), Vec2::new(nw + 14.0, 18.0));
@@ -1549,7 +1519,7 @@ impl Ui {
         let del_t = fx::tween(ctx, id.with("del"), hovered, 0.2, ease);
         let st = task.status;
         let (pbg, pfg, pdot) = status_colors(st);
-        let pill_text = st.label();
+        let pill_text = st.label(&self.locale);
         let pw = 8.0 + 7.0 + 6.0 + text_width(&rp, pill_text, f_reg(12.0)) + 9.0;
         let pill_right = r.right() - 12.0 - 32.0 * del_t;
         let pill = Rect::from_min_size(Pos2::new(pill_right - pw, cy - 12.0), Vec2::new(pw, 24.0));
@@ -1614,7 +1584,7 @@ impl Ui {
             if pr_ != Priority::None {
                 mp.circle_filled(Pos2::new(mx + 3.5, my), 3.5, rgb(pr_.color()));
                 mx += 7.0 + 4.0;
-                mx = txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, pr_.label(), f_reg(11.5), MUTED).right() + 8.0;
+                mx = txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, pr_.label(&self.locale), f_reg(11.5), MUTED).right() + 8.0;
             }
             if !task.subtasks.is_empty() {
                 draw_subtick(&mp, Pos2::new(mx + 6.0, my), 12.0, MUTED);
@@ -1626,7 +1596,7 @@ impl Ui {
                 mx += 12.0 + 8.0;
             }
             if !task.date().is_empty() && task.date() != today_iso {
-                let s = fmt_date_style(task.date(), self.clock.date, self.date_style);
+                let s = fmt_date_style(&self.date_fmt, &self.locale, task.date(), self.clock.date, self.date_style);
                 txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, &s, f_reg(11.5), MUTED);
             }
         }
@@ -1691,7 +1661,7 @@ impl Ui {
         let resp = ed.add(
             egui::TextEdit::singleline(&mut self.add_input)
                 .font(f_reg(14.0))
-                .hint_text(RichText::new("Add a new task").color(MUTED))
+                .hint_text(RichText::new(lang_t(&self.locale, "dialog.add_task")).color(MUTED))
                 .frame(false)
                 .desired_width(input.width())
                 .char_limit(200),
@@ -1742,7 +1712,21 @@ impl Ui {
         }
 
         // text (hand-written, tilted)
-        let lines = if all_done { ALL_DONE_LINES } else { sc.lines };
+        let lines = if all_done {
+            [lang_t(&self.locale, "scene.all_done.title"), lang_t(&self.locale, "scene.all_done.subtitle")]
+        } else {
+            let (t_key, s_key) = match sc.name {
+                "sprout" => ("scene.sprout.title", "scene.sprout.subtitle"),
+                "sunny" => ("scene.sunny.title", "scene.sunny.subtitle"),
+                "coffee" => ("scene.coffee.title", "scene.coffee.subtitle"),
+                "night" => ("scene.night.title", "scene.night.subtitle"),
+                "cactus" => ("scene.cactus.title", "scene.cactus.subtitle"),
+                "peaks" => ("scene.peaks.title", "scene.peaks.subtitle"),
+                "tulip" => ("scene.tulip.title", "scene.tulip.subtitle"),
+                _ => ("scene.sprout.title", "scene.sprout.subtitle"),
+            };
+            [lang_t(&self.locale, t_key), lang_t(&self.locale, s_key)]
+        };
         let ink = rgb(sc.ink);
         let tw = lines.iter().map(|l| text_width(p, l, f_hand(14.0))).fold(0.0, f32::max);
         let block_c = Pos2::new(art_rect.right() + 12.0 + tw / 2.0, r.center().y);
@@ -1789,7 +1773,7 @@ impl Ui {
         let layer = egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("toast-layer"));
         let p = egui::Painter::new(ctx.clone(), layer, ctx.screen_rect());
         let tw = text_width(&p, &text, f_reg(12.5));
-        let uw = if has_undo { 12.0 + text_width(&p, "Undo", f_semi(12.5)) } else { 0.0 };
+        let uw = if has_undo { 12.0 + text_width(&p, lang_t(&self.locale, "toast.undo"), f_semi(12.5)) } else { 0.0 };
         let w = 14.0 + tw + uw + 12.0;
         let r = Rect::from_center_size(Pos2::new(card.center().x, ctx.screen_rect().bottom() - 26.0 - 18.0 + (1.0 - e) * 20.0), Vec2::new(w, 36.0));
         let mut pp = p.clone();
@@ -1798,7 +1782,7 @@ impl Ui {
         txt(&pp, Pos2::new(r.left() + 14.0, r.center().y), Align2::LEFT_CENTER, &text, f_reg(12.5), Color32::WHITE);
         if has_undo {
             let ur = Rect::from_min_max(Pos2::new(r.right() - 12.0 - (uw - 12.0) - 4.0, r.top()), Pos2::new(r.right() - 8.0, r.bottom()));
-            txt(&pp, Pos2::new(ur.left() + 4.0, r.center().y), Align2::LEFT_CENTER, "Undo", f_semi(12.5), hex("#9FD2AC"));
+            txt(&pp, Pos2::new(ur.left() + 4.0, r.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "toast.undo"), f_semi(12.5), hex("#9FD2AC"));
             let resp = egui::Area::new(egui::Id::new("toast-undo")).order(egui::Order::Tooltip).fixed_pos(ur.min).show(ctx, |ui| ui.allocate_exact_size(ur.size(), Sense::click()).1);
             if resp.inner.clicked() {
                 self.acts.push(Act::UndoLast);
@@ -1889,7 +1873,7 @@ impl Ui {
                     self.acts.push(Act::CloseDetail);
                 }
             }
-            resp.on_hover_text(if k == 0 { "More" } else { "Close (Esc)" }).on_hover_cursor(egui::CursorIcon::PointingHand);
+            resp.on_hover_text(if k == 0 { lang_t(&self.locale, "dialog.more") } else { lang_t(&self.locale, "dialog.close") }).on_hover_cursor(egui::CursorIcon::PointingHand);
         }
         let title_r = Rect::from_min_size(Pos2::new(left, col.top() + 16.0), Vec2::new(more_r.left() - 4.0 - left, 40.0));
         let mut tui = ui.new_child(egui::UiBuilder::new().max_rect(title_r).layout(egui::Layout::top_down(egui::Align::Min)));
@@ -1897,7 +1881,7 @@ impl Ui {
         {
             let task = state.task_mut(id).unwrap();
             let mut title = task.title.clone();
-            let r = tui.add(egui::TextEdit::multiline(&mut title).font(f_bold(20.0)).hint_text(RichText::new("Untitled").color(MUTED)).frame(false).desired_rows(1).desired_width(title_r.width()).char_limit(200).margin(egui::Margin::symmetric(0.0, 2.0)));
+            let r = tui.add(egui::TextEdit::multiline(&mut title).font(f_bold(20.0)).hint_text(RichText::new(lang_t(&self.locale, "dialog.untitled")).color(MUTED)).frame(false).desired_rows(1).desired_width(title_r.width()).char_limit(200).margin(egui::Margin::symmetric(0.0, 2.0)));
             title_h = r.rect.height().max(title_h);
             if r.changed() {
                 let enter = title.contains('\n');
@@ -1919,7 +1903,7 @@ impl Ui {
                 let task = state.task_mut(id).unwrap();
                 let mut desc = task.desc().to_string();
                 ui.add_space(4.0);
-                let r = ui.add(egui::TextEdit::multiline(&mut desc).font(f_reg(13.5)).text_color(INK2).hint_text(RichText::new("Add a description…").color(MUTED)).frame(false).desired_rows(2).desired_width(cw).char_limit(2000).margin(egui::Margin::ZERO));
+                let r = ui.add(egui::TextEdit::multiline(&mut desc).font(f_reg(13.5)).text_color(INK2).hint_text(RichText::new(lang_t(&self.locale, "dialog.description")).color(MUTED)).frame(false).desired_rows(2).desired_width(cw).char_limit(2000).margin(egui::Margin::ZERO));
                 if r.changed() {
                     task.desc = Some(desc);
                 }
@@ -1939,10 +1923,10 @@ impl Ui {
             };
             let vx = |r: Rect| r.left() + 112.0;
             // status
-            let r = label(ui, 0, "Status", 38.0, 0.0);
+            let r = label(ui, 0, lang_t(&self.locale, "dialog.status"), 38.0, 0.0);
             {
                 let (bg, fg, dot) = status_colors(task_snapshot.status);
-                let text = task_snapshot.status.label();
+                let text = task_snapshot.status.label(&self.locale);
                 let w = 9.0 + 7.0 + 6.0 + text_width(ui.painter(), text, f_reg(12.5)) + 11.0;
                 let pr = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let resp = ui.interact(pr, ui.id().with("dstatus"), Sense::click());
@@ -1964,11 +1948,11 @@ impl Ui {
                 }
             }
             // due date / time
-            for (kind, name, is_date) in [(1u8, "Due date", true), (2u8, "Time", false)] {
+            for (kind, name, is_date) in [(1u8, lang_t(&self.locale, "dialog.due_date"), true), (2u8, lang_t(&self.locale, "dialog.time"), false)] {
                 let r = label(ui, kind, name, 38.0, 0.0);
                 let val = if is_date { task_snapshot.date() } else { task_snapshot.time() };
                 let empty = val.is_empty();
-                let shown = if empty { "Empty".to_string() } else if is_date { fmt_date_style(val, today, style) } else { fmt_time(val) };
+                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else if is_date { fmt_date_style(&self.date_fmt, &self.locale, val, today, style) } else { fmt_time(&self.date_fmt, val) };
                 let overdue = is_date && !empty && Date::parse_iso(val).is_some_and(|d| d < today) && task_snapshot.status != Status::Done;
                 let col = if empty { MUTED } else if overdue { PINK } else { ACCENT };
                 let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
@@ -1990,11 +1974,11 @@ impl Ui {
                 }
             }
             // priority chip
-            let r = label(ui, 3, "Priority", 38.0, 0.0);
+            let r = label(ui, 3, lang_t(&self.locale, "dialog.priority"), 38.0, 0.0);
             {
                 let pr_ = task_snapshot.priority();
                 let (bg, fg) = prio_colors(pr_);
-                let text = pr_.label();
+                let text = pr_.label(&self.locale);
                 let w = 11.0 + 10.0 + 5.0 + text_width(ui.painter(), text, f_semi(12.5)) + 11.0;
                 let cr = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let bid = ui.id().with("dprio");
@@ -2033,7 +2017,7 @@ impl Ui {
                 let h = (lines as f32 * 32.0 + 12.0).max(38.0);
                 let (r, _) = ui.allocate_exact_size(Vec2::new(cw, h), Sense::hover());
                 prop_icon(ui.painter(), 4, Pos2::new(r.left() + 8.5, r.top() + 5.0 + 17.0), INK2);
-                txt(ui.painter(), Pos2::new(r.left() + 27.0, r.top() + 5.0 + 17.0), Align2::LEFT_CENTER, "Tags", f_reg(13.5), INK2);
+                txt(ui.painter(), Pos2::new(r.left() + 27.0, r.top() + 5.0 + 17.0), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.tags"), f_reg(13.5), INK2);
                 let _ = row_top;
                 let (mut x, mut y) = (vx(r), r.top() + 5.0 + 4.0);
                 let mut remove: Option<usize> = None;
@@ -2057,7 +2041,7 @@ impl Ui {
                     if xh > 0.0 {
                         draw_x(ui.painter(), Pos2::new(cr.right() - 11.0 + 5.0 * (1.0 - xh), cr.center().y), 13.0, 1.2, fade(hex(fg), 0.7 * xh));
                     }
-                    if resp.on_hover_text("Click to remove").on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    if resp.on_hover_text(lang_t(&self.locale, "dialog.click_to_remove")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         remove = Some(i);
                     }
                     x += w + 6.0;
@@ -2068,7 +2052,7 @@ impl Ui {
                 }
                 let ir = Rect::from_min_size(Pos2::new(x, y), Vec2::new(70.0, 26.0));
                 let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(ir).layout(egui::Layout::left_to_right(egui::Align::Center)));
-                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new("+ Add").color(MUTED)).frame(false).desired_width(62.0).char_limit(24).margin(egui::Margin::symmetric(4.0, 0.0)));
+                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_tag")).color(MUTED)).frame(false).desired_width(62.0).char_limit(24).margin(egui::Margin::symmetric(4.0, 0.0)));
                 let enter = resp.lost_focus() && ctx.input(|i| i.key_pressed(Key::Enter));
                 let comma = resp.has_focus() && self.tag_input.ends_with(',');
                 if (enter || comma) && !todo_app::js::js_trim(&self.tag_input).is_empty() {
@@ -2095,7 +2079,7 @@ impl Ui {
             let n_done = task_now.subtasks.iter().filter(|s| s.done).count();
             ui.add_space(16.0);
             let (hr, _) = ui.allocate_exact_size(Vec2::new(cw, 22.0), Sense::hover());
-            txt(ui.painter(), Pos2::new(hr.left(), hr.center().y), Align2::LEFT_CENTER, "Subtasks", f_semi(14.5), INK);
+            txt(ui.painter(), Pos2::new(hr.left(), hr.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.subtasks"), f_semi(14.5), INK);
             txt(ui.painter(), Pos2::new(hr.right(), hr.center().y), Align2::RIGHT_CENTER, &format!("{} / {}", n_done, task_now.subtasks.len()), f_reg(12.5), MUTED);
             ui.add_space(6.0);
             let mut del_sub: Option<usize> = None;
@@ -2168,7 +2152,7 @@ impl Ui {
             draw_plus(ui.painter(), Pos2::new(ar.left() + 9.0, ar.center().y), 5.0, 1.4, 0.0, MUTED);
             let er = Rect::from_min_max(Pos2::new(ar.left() + 29.0, ar.top() + 5.0), Pos2::new(ar.right(), ar.bottom() - 5.0));
             let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(er).layout(egui::Layout::left_to_right(egui::Align::Center)));
-            let r_in = ed.add(egui::TextEdit::singleline(&mut self.sub_input).font(f_reg(13.5)).hint_text(RichText::new("Add a subtask").color(MUTED)).frame(false).desired_width(er.width()).char_limit(200).margin(egui::Margin::ZERO));
+            let r_in = ed.add(egui::TextEdit::singleline(&mut self.sub_input).font(f_reg(13.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_subtask")).color(MUTED)).frame(false).desired_width(er.width()).char_limit(200).margin(egui::Margin::ZERO));
             if r_in.lost_focus() && ctx.input(|i| i.key_pressed(Key::Enter)) {
                 let v = std::mem::take(&mut self.sub_input);
                 state.add_subtask(id, &v);
@@ -2178,7 +2162,7 @@ impl Ui {
             // notes
             ui.add_space(16.0);
             let (nh, _) = ui.allocate_exact_size(Vec2::new(cw, 22.0), Sense::hover());
-            txt(ui.painter(), Pos2::new(nh.left(), nh.center().y), Align2::LEFT_CENTER, "Notes", f_semi(14.5), INK);
+            txt(ui.painter(), Pos2::new(nh.left(), nh.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.notes"), f_semi(14.5), INK);
             ui.add_space(6.0);
             let nid = ui.id().with("notes");
             let nf = fx::tween(ctx, nid.with("f"), ctx.memory(|m| m.has_focus(nid)), 0.2, |v| v);
@@ -2213,7 +2197,7 @@ impl Ui {
                         DateStyle::DayFirst => l.format("%-d %b, %-I:%M %P").to_string(),
                     };
                     let (cr, _) = ui.allocate_exact_size(Vec2::new(cw, 18.0), Sense::hover());
-                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &format!("Created {fmt}"), f_reg(11.5), MUTED);
+                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.created", &[("fmt", &fmt)]), f_reg(11.5), MUTED);
                 }
             }
             ui.add_space(20.0);
@@ -2279,30 +2263,36 @@ impl Ui {
                         Popup::Status(_) | Popup::Priority(_) => 160.0,
                         Popup::Date(..) => 252.0,
                         Popup::Time(_) => 200.0,
+                        Popup::Language => 220.0,
                     };
                     ui.set_width(menu_w);
                     match &popup {
                         Popup::Settings => {
                             let (auto, pinned) = (sh.autostart(), sh.pinned());
-                            if self.m_item(ui, ctx, Some("command"), None, "Start with Windows", auto, false, true) {
+                            if self.m_item(ui, ctx, Some("command"), None, lang_t(&self.locale, "settings.autostart"), auto, false, true) {
                                 self.acts.push(Act::AutoStart);
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("pin"), None, "Always on top", pinned, false, true) {
+                            if self.m_item(ui, ctx, Some("pin"), None, lang_t(&self.locale, "settings.always_on_top"), pinned, false, true) {
                                 self.acts.push(Act::Pin);
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("trash1"), None, "Clear completed in this list", false, false, true) {
+                            if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "settings.clear_completed"), false, false, true) {
                                 self.acts.push(Act::ClearCompleted);
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("folder"), None, "Open data & backups folder", false, false, true) {
+                            if self.m_item(ui, ctx, Some("folder"), None, lang_t(&self.locale, "settings.open_folder"), false, false, true) {
                                 self.acts.push(Act::OpenData);
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("quit"), None, "Quit ToDo-App", false, true, true) {
+                            if self.m_item(ui, ctx, Some("globe"), None, lang_t(&self.locale, "settings.change_language"), false, false, true) {
+                                self.popup = Some((Popup::Language, pos + Vec2::new(0.0, 28.0)));
+                                close = true;
+                            }
+                            Self::m_sep(ui);
+                            if self.m_item(ui, ctx, Some("quit"), None, lang_t(&self.locale, "settings.quit_app"), false, true, true) {
                                 self.acts.push(Act::Quit);
                                 close = true;
                             }
@@ -2311,21 +2301,21 @@ impl Ui {
                             let first = state.categories.first().is_some_and(|c| c.id == *id);
                             let last = state.categories.last().is_some_and(|c| c.id == *id);
                             let idx = state.categories.iter().position(|c| c.id == *id).unwrap_or(0) as isize;
-                            if self.m_item(ui, ctx, Some("pen"), None, "Rename", false, false, true) {
+                            if self.m_item(ui, ctx, Some("pen"), None, lang_t(&self.locale, "settings.rename"), false, false, true) {
                                 let name = state.category(id).map(|c| c.name.clone()).unwrap_or_default();
                                 self.rename = Some((id.clone(), name));
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("move-left"), None, "Move left", false, false, !first) {
+                            if self.m_item(ui, ctx, Some("move-left"), None, lang_t(&self.locale, "settings.move_left"), false, false, !first) {
                                 self.acts.push(Act::MoveCat(id.clone(), idx - 1));
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("move-right"), None, "Move right", false, false, !last) {
+                            if self.m_item(ui, ctx, Some("move-right"), None, lang_t(&self.locale, "settings.move_right"), false, false, !last) {
                                 self.acts.push(Act::MoveCat(id.clone(), idx + 1));
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            Self::m_label(ui, "ICON");
+                            Self::m_label(ui, lang_t(&self.locale, "section.icon"));
                             let cur = state.category(id).map(|c| normalize_icon(&c.icon).to_string()).unwrap_or_default();
                             let cell = 30.0;
                             let cols = 6;
@@ -2349,42 +2339,42 @@ impl Ui {
                                 });
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("trash2"), None, "Delete list", false, true, state.categories.len() > 1) {
+                            if self.m_item(ui, ctx, Some("trash2"), None, lang_t(&self.locale, "settings.delete_list"), false, true, state.categories.len() > 1) {
                                 self.acts.push(Act::DeleteCat(id.clone()));
                                 close = true;
                             }
                         }
                         Popup::Task(id) => {
                             let Some(t_) = state.task(id).cloned() else { return };
-                            if self.m_item(ui, ctx, Some("paper"), None, "Open details", false, false, true) {
+                            if self.m_item(ui, ctx, Some("paper"), None, lang_t(&self.locale, "settings.open_details"), false, false, true) {
                                 self.acts.push(Act::Open(id.clone()));
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            Self::m_label(ui, "STATUS");
+                            Self::m_label(ui, lang_t(&self.locale, "section.status"));
                             for s in [Status::Todo, Status::Progress, Status::Done] {
-                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(), t_.status == s, false, true) {
+                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(&self.locale), t_.status == s, false, true) {
                                     self.acts.push(Act::SetStatus(id.clone(), s));
                                     close = true;
                                 }
                             }
                             Self::m_sep(ui);
-                            Self::m_label(ui, "PRIORITY");
+                            Self::m_label(ui, lang_t(&self.locale, "section.priority"));
                             for pr in Priority::ALL {
-                                if self.m_item(ui, ctx, None, Some(rgb(pr.color())), pr.label(), t_.priority.as_deref().unwrap_or("none") == pr.as_str(), false, true) {
+                                if self.m_item(ui, ctx, None, Some(rgb(pr.color())), pr.label(&self.locale), t_.priority.as_deref().unwrap_or("none") == pr.as_str(), false, true) {
                                     self.acts.push(Act::SetPriority(id.clone(), pr));
                                     close = true;
                                 }
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("notes"), None, "Duplicate", false, false, true) {
+                            if self.m_item(ui, ctx, Some("notes"), None, lang_t(&self.locale, "dialog.duplicate"), false, false, true) {
                                 self.acts.push(Act::Duplicate(id.clone()));
                                 close = true;
                             }
                             let others: Vec<(String, String, String)> = state.categories.iter().filter(|c| c.id != t_.cat_id).map(|c| (c.id.clone(), normalize_icon(&c.icon).to_string(), c.name.clone())).collect();
                             if !others.is_empty() {
                                 Self::m_sep(ui);
-                                Self::m_label(ui, "MOVE TO");
+                                Self::m_label(ui, lang_t(&self.locale, "section.move_to"));
                                 for (cid, icon, name) in others {
                                     if self.m_item(ui, ctx, Some(&icon), None, &name, false, false, true) {
                                         self.acts.push(Act::MoveTo(id.clone(), cid));
@@ -2393,7 +2383,7 @@ impl Ui {
                                 }
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("trash2"), None, "Delete", false, true, true) {
+                            if self.m_item(ui, ctx, Some("trash2"), None, lang_t(&self.locale, "settings.delete"), false, true, true) {
                                 self.acts.push(Act::Delete(id.clone()));
                                 close = true;
                             }
@@ -2401,7 +2391,7 @@ impl Ui {
                         Popup::Status(id) => {
                             let cur = state.task(id).map(|t| t.status).unwrap_or(Status::Todo);
                             for s in [Status::Todo, Status::Progress, Status::Done] {
-                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(), cur == s, false, true) {
+                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(&self.locale), cur == s, false, true) {
                                     self.acts.push(Act::SetStatus(id.clone(), s));
                                     close = true;
                                 }
@@ -2410,7 +2400,7 @@ impl Ui {
                         Popup::Priority(id) => {
                             let cur = state.task(id).and_then(|t| t.priority.clone()).unwrap_or_default();
                             for pr in Priority::ALL {
-                                if self.m_item(ui, ctx, None, Some(rgb(pr.color())), pr.label(), cur == pr.as_str(), false, true) {
+                                if self.m_item(ui, ctx, None, Some(rgb(pr.color())), pr.label(&self.locale), cur == pr.as_str(), false, true) {
                                     self.acts.push(Act::SetPriority(id.clone(), pr));
                                     close = true;
                                 }
@@ -2421,7 +2411,7 @@ impl Ui {
                             let cur = state.task(id).and_then(|t| Date::parse_iso(t.date()));
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
-                                for (label, offset) in [("Today", 0), ("Tomorrow", 1), ("Next week", 7)] {
+                                for (label, offset) in [(lang_t(&self.locale, "date.today"), 0), (lang_t(&self.locale, "date.tomorrow"), 1), (lang_t(&self.locale, "date.next_week"), 7)] {
                                     let w = text_width(ui.painter(), label, f_reg(12.5)) + 20.0;
                                     let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 28.0), Sense::click());
                                     let hov = fx::tween(ctx, ui.id().with(("cq", label)), resp.hovered(), 0.15, |v| v);
@@ -2450,7 +2440,8 @@ impl Ui {
                                     self.cal_slide = (-1.0, t);
                                 }
                                 let (r, _) = ui.allocate_exact_size(Vec2::new(252.0 - 56.0, 28.0), Sense::hover());
-                                txt(ui.painter(), r.center(), Align2::CENTER_CENTER, &format!("{} {}", MONTHS_LONG[(view.m - 1) as usize], view.y), f_semi(13.5), INK);
+                                let m_name = self.date_fmt.month_names[view.m.saturating_sub(1) as usize];
+                                txt(ui.painter(), r.center(), Align2::CENTER_CENTER, &format!("{} {}", m_name, view.y), f_semi(13.5), INK);
                                 if nav(ui, false) {
                                     let (y, m) = if view.m == 12 { (view.y + 1, 1) } else { (view.y, view.m + 1) };
                                     next = Some(Popup::Date(id.clone(), Date { y, m, d: 1 }));
@@ -2497,7 +2488,7 @@ impl Ui {
                                 }
                             }
                             ui.add_space(6.0);
-                            if self.m_item(ui, ctx, None, None, "Clear date", false, false, true) {
+                            if self.m_item(ui, ctx, None, None, lang_t(&self.locale, "date.clear_date"), false, false, true) {
                                 self.acts.push(Act::SetDate(id.clone(), String::new()));
                                 close = true;
                             }
@@ -2507,7 +2498,7 @@ impl Ui {
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
                                 for v in ["09:00", "12:00", "15:00", "18:00"] {
-                                    let label = fmt_time(v).replace(":00", "");
+                                    let label = fmt_time(&self.date_fmt, v).replace(":00", "");
                                     let w = text_width(ui.painter(), &label, f_reg(12.5)) + 16.0;
                                     let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 28.0), Sense::click());
                                     let hov = fx::tween(ctx, ui.id().with(("tq", v)), resp.hovered(), 0.15, |v| v);
@@ -2533,7 +2524,8 @@ impl Ui {
                                         ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
                                     }
                                     let pad = 12.0 + 4.0 * hov;
-                                    txt(ui.painter(), Pos2::new(r.left() + pad, r.center().y), Align2::LEFT_CENTER, &fmt_time(&v), if sel { f_semi(13.0) } else { f_reg(13.0) }, if sel { hex("#3F8454") } else { INK });
+                                    let ts = fmt_time(&self.date_fmt, &v);
+                                    txt(ui.painter(), Pos2::new(r.left() + pad, r.center().y), Align2::LEFT_CENTER, &ts, if sel { f_semi(13.0) } else { f_reg(13.0) }, if sel { hex("#3F8454") } else { INK });
                                     if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                         self.acts.push(Act::SetTime(id.clone(), v));
                                         close = true;
@@ -2541,9 +2533,20 @@ impl Ui {
                                 }
                             });
                             ui.add_space(4.0);
-                            if self.m_item(ui, ctx, None, None, "Clear time", false, false, true) {
+                            if self.m_item(ui, ctx, None, None, lang_t(&self.locale, "dialog.clear_time"), false, false, true) {
                                 self.acts.push(Act::SetTime(id.clone(), String::new()));
                                 close = true;
+                            }
+                        }
+                        Popup::Language => {
+                            Self::m_label(ui, lang_t(&self.locale, "settings.change_language"));
+                            for (lang, _, display) in todo_app::lang::LANGS {
+                                let sel = self.language == *lang;
+                                let display = if sel { format!("✓ {display}") } else { display.to_string() };
+                                if self.m_item(ui, ctx, None, None, &display, sel, false, true) {
+                                    self.acts.push(Act::SetLanguage(lang.to_string()));
+                                    close = true;
+                                }
                             }
                         }
                     }

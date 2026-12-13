@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <clipPath id="globe-clip">
+      <circle cx="180" cy="180" r="172" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#globe-clip)">
+
+    <circle cx="180" cy="180" r="172" fill="#00A1EA" />
+
+
+    <path fill="#1CB5F6" d="
+      M 110,8
+      A 172,172 0 0 1 352,250
+      A 215,215 0 0 1 110,8
+      Z
+    " />
+
+
+    <path fill="#00AC53" stroke="#000000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="
+      M 118,8
+      C 122,22 136,24 146,16
+      C 156,10 166,18 158,32
+      C 168,30 184,28 196,36
+      L 228,48
+      C 234,50 232,58 222,58
+      L 202,58
+      L 214,76
+      C 218,82 212,92 204,88
+      L 196,84
+      L 132,120
+      C 126,124 122,116 126,110
+      C 118,104 102,108 98,120
+      C 88,116 74,108 72,96
+      C 70,84 58,82 54,70
+      L 54,32
+      Z
+    " />
+
+
+    <path fill="#00AC53" stroke="#000000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="
+      M 118,144
+      L 152,162
+      C 166,170 174,186 170,204
+      L 156,256
+      C 150,278 134,296 116,294
+      C 102,292 98,276 102,258
+      L 108,224
+      C 110,212 98,200 96,184
+      C 94,168 104,152 118,144
+      Z
+    " />
+
+
+    <path fill="#00AC53" stroke="#000000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="
+      M 318,62
+      C 304,64 298,78 294,90
+      C 288,102 272,94 262,102
+      C 254,108 258,122 268,124
+      L 292,126
+      L 304,114
+      L 326,124
+      L 354,132
+      L 344,74
+      Z
+    " />
+
+
+    <path fill="none" stroke="#000000" stroke-width="14" stroke-linecap="round" d="
+      M 272,82 L 284,70
+    " />
+
+
+    <path fill="#00AC53" stroke="#000000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="
+      M 252,140
+      C 272,138 286,148 298,162
+      L 356,168
+      L 352,248
+      L 276,326
+      C 264,334 252,324 254,308
+      L 256,268
+      C 256,252 240,242 230,226
+      C 216,204 218,172 234,152
+      C 240,144 246,140 252,140
+      Z
+    " />
+  </g>
+
+
+  <circle cx="180" cy="180" r="172" fill="none" stroke="#000000" stroke-width="14" />
+</svg>

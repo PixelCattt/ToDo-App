@@ -2,6 +2,7 @@
 //! callers pass `now_ms` and `today`.
 
 use crate::js::js_trim;
+use crate::lang::t as lang_t;
 use crate::model::*;
 use crate::quick_add::parse_quick_add;
 use std::cell::Cell;
@@ -77,10 +78,10 @@ pub struct Stats {
 }
 
 impl State {
-    pub fn seed(today: &str, now_ms: i64) -> State {
-        let c: Vec<Category> = [("Work", "suitcase"), ("Personal", "person"), ("Study", "books"), ("Home", "house")]
+    pub fn seed(today: &str, now_ms: i64, locale: &str) -> State {
+        let c: Vec<Category> = [(lang_t(locale, "category.work"), "suitcase"), (lang_t(locale, "category.personal"), "person"), (lang_t(locale, "category.study"), "books"), (lang_t(locale, "category.home"), "house")]
             .iter()
-            .map(|(n, i)| Category { id: uid(), name: (*n).into(), icon: (*i).into(), extra: Extra::new() })
+            .map(|(n, i)| Category { id: uid(), name: n.to_string(), icon: (*i).into(), extra: Extra::new() })
             .collect();
         let t = |cat: usize, title: &str, time: &str, done: bool| Task {
             id: uid(),
@@ -103,7 +104,7 @@ impl State {
         let mut proposal = t(0, "Finish project proposal", "11:00", false);
         proposal.desc = Some("Finalize the proposal. Include timeline, scope and pricing details.".into());
         proposal.priority = Some("high".into());
-        proposal.tags = vec!["Work".into(), "Proposal".into()];
+        proposal.tags = vec![lang_t(locale, "tag.work").into(), lang_t(locale, "tag.proposal").into()];
         proposal.subtasks = vec![
             sub("Outline key points", true),
             sub("Add timeline and milestones", true),
