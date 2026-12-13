@@ -9,29 +9,29 @@ use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 
 pub const ICONS: [&str; 18] = [
-    "work", "personal", "study", "home", "health", "creative", "shopping", "travel",
-    "ideas", "goals", "nature", "finance", "mind", "fun", "food", "favorite", "pet", "notes",
+    "suitcase", "person", "books", "house", "health", "light-bulb", "bag", "paper-plane",
+    "sparkles", "target", "plant", "finance", "brain", "controller", "hamburger", "heart", "cat", "notes",
 ];
 
 pub fn normalize_icon(value: &str) -> &str {
     match value {
-        "work" | "💼" => "work",
-        "personal" | "🏠" => "personal",
-        "study" | "📚" => "study",
-        "home" | "🏡" => "home",
+        "work" | "suitcase" | "💼" => "suitcase",
+        "personal" | "person" | "🏠" => "person",
+        "study" | "books" | "📚" => "books",
+        "home" | "house" | "🏡" => "house",
         "health" | "💪" => "health",
-        "creative" | "🎨" => "creative",
-        "shopping" | "🛒" => "shopping",
-        "travel" | "✈️" | "✈" => "travel",
-        "ideas" | "💡" => "ideas",
-        "goals" | "🎯" => "goals",
-        "nature" | "🌱" => "nature",
+        "creative" | "light-bulb" | "🎨" => "light-bulb",
+        "shopping" | "bag" | "🛒" => "bag",
+        "travel" | "paper-plane" | "✈️" | "✈" => "paper-plane",
+        "ideas" | "sparkles" | "💡" => "sparkles",
+        "goals" | "target" | "🎯" => "target",
+        "nature" | "plant" | "🌱" => "plant",
         "finance" | "💰" => "finance",
-        "mind" | "🧘" => "mind",
-        "fun" | "🎮" => "fun",
-        "food" | "🍳" => "food",
-        "favorite" | "❤️" | "❤" => "favorite",
-        "pet" | "🐾" => "pet",
+        "mind" | "brain" | "🧘" => "brain",
+        "fun" | "controller" | "🎮" => "controller",
+        "food" | "hamburger" | "🍳" => "hamburger",
+        "favorite" | "heart" | "❤️" | "❤" => "heart",
+        "pet" | "cat" | "🐾" => "cat",
         "notes" | "📝" => "notes",
         _ => "notes",
     }
@@ -78,7 +78,7 @@ pub struct Stats {
 
 impl State {
     pub fn seed(today: &str, now_ms: i64) -> State {
-        let c: Vec<Category> = [("Work", "work"), ("Personal", "personal"), ("Study", "study"), ("Home", "home")]
+        let c: Vec<Category> = [("Work", "suitcase"), ("Personal", "person"), ("Study", "books"), ("Home", "house")]
             .iter()
             .map(|(n, i)| Category { id: uid(), name: (*n).into(), icon: (*i).into(), extra: Extra::new() })
             .collect();

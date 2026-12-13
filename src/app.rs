@@ -184,49 +184,47 @@ fn tray_icon_image() -> Option<tray_icon::Icon> {
 
 fn icon_svg(name: &str) -> &'static [u8] {
     match name {
-        "work" => include_bytes!("../assets/icons/work.svg"),
-        "personal" => include_bytes!("../assets/icons/personal.svg"),
-        "study" => include_bytes!("../assets/icons/study.svg"),
-        "home" => include_bytes!("../assets/icons/home.svg"),
-        "health" => include_bytes!("../assets/icons/health.svg"),
-        "creative" => include_bytes!("../assets/icons/creative.svg"),
-        "shopping" => include_bytes!("../assets/icons/shopping.svg"),
-        "travel" => include_bytes!("../assets/icons/travel.svg"),
-        "ideas" => include_bytes!("../assets/icons/ideas.svg"),
-        "goals" => include_bytes!("../assets/icons/goals.svg"),
-        "nature" => include_bytes!("../assets/icons/nature.svg"),
-        "finance" => include_bytes!("../assets/icons/finance.svg"),
-        "mind" => include_bytes!("../assets/icons/mind.svg"),
-        "fun" => include_bytes!("../assets/icons/fun.svg"),
-        "food" => include_bytes!("../assets/icons/food.svg"),
-        "favorite" => include_bytes!("../assets/icons/favorite.svg"),
-        "pet" => include_bytes!("../assets/icons/pet.svg"),
-        "notes" => include_bytes!("../assets/icons/notes.svg"),
-        "morning" => include_bytes!("../assets/icons/morning.svg"),
-        "afternoon" => include_bytes!("../assets/icons/afternoon.svg"),
-        "evening" => include_bytes!("../assets/icons/evening.svg"),
-        "sparkle" => include_bytes!("../assets/icons/sparkle.svg"),
-        "mark-heart-outline" => include_bytes!("../assets/icons/mark-heart-outline.svg"),
-        "mark-star" => include_bytes!("../assets/icons/mark-star.svg"),
-        "mark-cup" => include_bytes!("../assets/icons/mark-cup.svg"),
-        "mark-moon" => include_bytes!("../assets/icons/mark-moon.svg"),
-        "mark-flower" => include_bytes!("../assets/icons/mark-flower.svg"),
-        "mark-triangle" => include_bytes!("../assets/icons/mark-triangle.svg"),
-        "mark-heart" => include_bytes!("../assets/icons/mark-heart.svg"),
+        "bag" => include_bytes!("../assets/icons/bag.svg"),
+        "books" => include_bytes!("../assets/icons/books.svg"),
+        "brain" => include_bytes!("../assets/icons/brain.svg"),
+        "cat" => include_bytes!("../assets/icons/cat.svg"),
         "check" => include_bytes!("../assets/icons/check.svg"),
-        "empty" => include_bytes!("../assets/icons/empty.svg"),
-        "pin-ui" => include_bytes!("../assets/icons/pin-ui.svg"),
-        "auto" => include_bytes!("../assets/icons/auto.svg"),
-        "clear" => include_bytes!("../assets/icons/clear.svg"),
+        "cloud-and-sun" => include_bytes!("../assets/icons/cloud-and-sun.svg"),
+        "command" => include_bytes!("../assets/icons/command.svg"),
+        "controller" => include_bytes!("../assets/icons/controller.svg"),
+        "evening" => include_bytes!("../assets/icons/evening.svg"),
+        "finance" => include_bytes!("../assets/icons/finance.svg"),
+        "flag" => include_bytes!("../assets/icons/flag.svg"),
         "folder" => include_bytes!("../assets/icons/folder.svg"),
-        "tip-time" => include_bytes!("../assets/icons/tip-time.svg"),
-        "tip-priority" => include_bytes!("../assets/icons/tip-priority.svg"),
-        "quit" => include_bytes!("../assets/icons/quit.svg"),
-        "rename" => include_bytes!("../assets/icons/rename.svg"),
+        "hamburger" => include_bytes!("../assets/icons/hamburger.svg"),
+        "health" => include_bytes!("../assets/icons/health.svg"),
+        "heart" => include_bytes!("../assets/icons/heart.svg"),
+        "house" => include_bytes!("../assets/icons/house.svg"),
+        "light-bulb" => include_bytes!("../assets/icons/light-bulb.svg"),
+        "mark-cup" => include_bytes!("../assets/icons/mark-cup.svg"),
+        "mark-flower" => include_bytes!("../assets/icons/mark-flower.svg"),
+        "mark-heart" => include_bytes!("../assets/icons/mark-heart.svg"),
+        "mark-heart-outline" => include_bytes!("../assets/icons/mark-heart-outline.svg"),
+        "mark-moon" => include_bytes!("../assets/icons/mark-moon.svg"),
+        "mark-star" => include_bytes!("../assets/icons/mark-star.svg"),
+        "mark-triangle" => include_bytes!("../assets/icons/mark-triangle.svg"),
+        "morning" => include_bytes!("../assets/icons/morning.svg"),
         "move-left" => include_bytes!("../assets/icons/move-left.svg"),
         "move-right" => include_bytes!("../assets/icons/move-right.svg"),
-        "delete" => include_bytes!("../assets/icons/delete.svg"),
-        "details" => include_bytes!("../assets/icons/details.svg"),
+        "notes" => include_bytes!("../assets/icons/notes.svg"),
+        "paper" => include_bytes!("../assets/icons/paper.svg"),
+        "paper-plane" => include_bytes!("../assets/icons/paper-plane.svg"),
+        "pen" => include_bytes!("../assets/icons/pen.svg"),
+        "person" => include_bytes!("../assets/icons/person.svg"),
+        "pin" => include_bytes!("../assets/icons/pin.svg"),
+        "plant" => include_bytes!("../assets/icons/plant.svg"),
+        "quit" => include_bytes!("../assets/icons/quit.svg"),
+        "sparkles" => include_bytes!("../assets/icons/sparkles.svg"),
+        "suitcase" => include_bytes!("../assets/icons/suitcase.svg"),
+        "target" => include_bytes!("../assets/icons/target.svg"),
+        "trash1" => include_bytes!("../assets/icons/trash1.svg"),
+        "trash2" => include_bytes!("../assets/icons/trash2.svg"),
+        "clock" => include_bytes!("../assets/icons/clock.svg"),
         _ => include_bytes!("../assets/icons/notes.svg"),
     }
 }
@@ -1070,7 +1068,7 @@ impl Ui {
             }
             None if !self.mini => {
                 let c = Pos2::new(list_col.center().x, list_col.top() + 80.0);
-                icon_at(&p, ctx, "empty", c, 36.0, 1.0, 0.0, 1.0);
+                icon_at(&p, ctx, "paper", c, 36.0, 1.0, 0.0, 1.0);
                 txt(&p, c + Vec2::new(0.0, 40.0), Align2::CENTER_CENTER, "Couldn't open your tasks.", f_reg(14.0), INK);
                 txt(&p, c + Vec2::new(0.0, 62.0), Align2::CENTER_CENTER, "They're safe. Restart ToDo-App to try again.", f_reg(12.5), MUTED);
             }
@@ -1334,7 +1332,7 @@ impl Ui {
         egui::ScrollArea::vertical().id_salt(("tasks", state.active_cat.clone())).auto_shrink([false, false]).show(&mut child, |ui| {
             let content_top = ui.cursor().min.y;
             if nothing {
-                self.empty_state(ui, ctx, p, w, "empty", 30.0, &["Nothing here yet.", "Add your first task below."], 30.0, t);
+                self.empty_state(ui, ctx, p, w, "paper", 30.0, &["Nothing here yet.", "Add your first task below."], 30.0, t);
                 return;
             }
             if rows.is_empty() {
@@ -1371,7 +1369,7 @@ impl Ui {
         let st = state.stats();
         let (greet, _) = greeting(self.clock.hour);
         let h = self.clock.hour;
-        let icon = if h < 12 { "morning" } else if h < 17 { "afternoon" } else { "evening" };
+        let icon = if h < 12 { "morning" } else if h < 17 { "cloud-and-sun" } else { "evening" };
         let ic = Pos2::new(r.left() + 16.0 + 17.0, r.top() + 36.0);
         icon_at(p, ctx, icon, ic, 28.0, 1.0, 0.0, 1.0);
         let tx = r.left() + 16.0 + 34.0 + 12.0;
@@ -2286,16 +2284,16 @@ impl Ui {
                     match &popup {
                         Popup::Settings => {
                             let (auto, pinned) = (sh.autostart(), sh.pinned());
-                            if self.m_item(ui, ctx, Some("auto"), None, "Start with Windows", auto, false, true) {
+                            if self.m_item(ui, ctx, Some("command"), None, "Start with Windows", auto, false, true) {
                                 self.acts.push(Act::AutoStart);
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("pin-ui"), None, "Always on top", pinned, false, true) {
+                            if self.m_item(ui, ctx, Some("pin"), None, "Always on top", pinned, false, true) {
                                 self.acts.push(Act::Pin);
                                 close = true;
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("clear"), None, "Clear completed in this list", false, false, true) {
+                            if self.m_item(ui, ctx, Some("trash1"), None, "Clear completed in this list", false, false, true) {
                                 self.acts.push(Act::ClearCompleted);
                                 close = true;
                             }
@@ -2305,11 +2303,11 @@ impl Ui {
                             }
                             Self::m_sep(ui);
                             Self::m_label(ui, "QUICK ADD TIPS");
-                            if self.m_item(ui, ctx, Some("tip-time"), None, "“Gym 6pm” sets a time", false, false, true) {
+                            if self.m_item(ui, ctx, Some("clock"), None, "“Gym 6pm” sets a time", false, false, true) {
                                 self.focus_add = true;
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("tip-priority"), None, "“Pay rent !high” sets priority", false, false, true) {
+                            if self.m_item(ui, ctx, Some("flag"), None, "“Pay rent !high” sets priority", false, false, true) {
                                 self.focus_add = true;
                                 close = true;
                             }
@@ -2323,7 +2321,7 @@ impl Ui {
                             let first = state.categories.first().is_some_and(|c| c.id == *id);
                             let last = state.categories.last().is_some_and(|c| c.id == *id);
                             let idx = state.categories.iter().position(|c| c.id == *id).unwrap_or(0) as isize;
-                            if self.m_item(ui, ctx, Some("rename"), None, "Rename", false, false, true) {
+                            if self.m_item(ui, ctx, Some("pen"), None, "Rename", false, false, true) {
                                 let name = state.category(id).map(|c| c.name.clone()).unwrap_or_default();
                                 self.rename = Some((id.clone(), name));
                                 close = true;
@@ -2361,14 +2359,14 @@ impl Ui {
                                 });
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("delete"), None, "Delete list", false, true, state.categories.len() > 1) {
+                            if self.m_item(ui, ctx, Some("trash2"), None, "Delete list", false, true, state.categories.len() > 1) {
                                 self.acts.push(Act::DeleteCat(id.clone()));
                                 close = true;
                             }
                         }
                         Popup::Task(id) => {
                             let Some(t_) = state.task(id).cloned() else { return };
-                            if self.m_item(ui, ctx, Some("details"), None, "Open details", false, false, true) {
+                            if self.m_item(ui, ctx, Some("paper"), None, "Open details", false, false, true) {
                                 self.acts.push(Act::Open(id.clone()));
                                 close = true;
                             }
@@ -2405,7 +2403,7 @@ impl Ui {
                                 }
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("delete"), None, "Delete", false, true, true) {
+                            if self.m_item(ui, ctx, Some("trash2"), None, "Delete", false, true, true) {
                                 self.acts.push(Act::Delete(id.clone()));
                                 close = true;
                             }

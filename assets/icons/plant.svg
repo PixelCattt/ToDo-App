@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="500"
+     height="500"
+     viewBox="0 0 500 500">
+
+  <defs>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ca475"/>
+      <stop offset="1" stop-color="#4f996c"/>
+    </linearGradient>
+
+    <linearGradient id="leftLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#91cda0"/>
+      <stop offset="1" stop-color="#69b584"/>
+    </linearGradient>
+
+    <linearGradient id="rightLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#70b987"/>
+      <stop offset="1" stop-color="#3f9868"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(-204.223  -238.104) scale(1.792115)">
+
+    <!-- Stem -->
+    <path d="M245 250
+             C245 242.8 249.7 238 256 238
+             C262.1 238 267 242.8 267 250
+             L267 396.5
+             C267 402.3 262.1 407 256 407
+             C249.8 407 245 402.3 245 396.5 Z"
+          fill="url(#stem)"/>
+
+    <!-- Left leaf -->
+    <path d="M252 291
+             C218 296 179 289 153 266
+             C130 245 117 220 114 194
+             C147 190 180 197 205 214
+             C231 232 246 259 252 291 Z"
+          fill="url(#leftLeaf)"/>
+
+    <!-- Right leaf -->
+    <path d="M255 251
+             C258 222 269 192 290 169
+             C315 144 350 138 393 138
+             C391 178 377 211 351 231
+             C326 250 291 254 255 251 Z"
+          fill="url(#rightLeaf)"/>
+
+  </g>
+</svg>
