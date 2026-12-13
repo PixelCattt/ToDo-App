@@ -1,55 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="500" height="500">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
   <defs>
-
     <linearGradient id="barrelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2994D6" />
-      <stop offset="50%" stop-color="#0E6BA8" />
-      <stop offset="100%" stop-color="#06426B" />
+      <stop offset="0%" stop-color="#2994D6"/>
+      <stop offset="50%" stop-color="#0E6BA8"/>
+      <stop offset="100%" stop-color="#06426B"/>
     </linearGradient>
-
-
     <linearGradient id="finTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#47C2FF" />
-      <stop offset="100%" stop-color="#0E7AC4" />
+      <stop offset="0%" stop-color="#47C2FF"/>
+      <stop offset="100%" stop-color="#0E7AC4"/>
     </linearGradient>
-
-
     <linearGradient id="finBottomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#25A3EA" />
-      <stop offset="100%" stop-color="#085994" />
+      <stop offset="0%" stop-color="#25A3EA"/>
+      <stop offset="100%" stop-color="#085994"/>
     </linearGradient>
   </defs>
-
-
   <g id="target">
-    <circle cx="64" cy="64" r="58" fill="#E30613" />
-    <circle cx="64" cy="64" r="42" fill="#FFFFFF" />
-    <circle cx="64" cy="64" r="27" fill="#E30613" />
-    <circle cx="64" cy="64" r="12" fill="#FFFFFF" />
+    <circle cx="241.6598" cy="258.3365" r="241.6673" fill="#E30613"/>
+    <circle cx="241.6598" cy="258.3365" r="175.0004" fill="#FFFFFF"/>
+    <circle cx="241.6598" cy="258.3365" r="112.5003" fill="#E30613"/>
+    <circle cx="241.6598" cy="258.3365" r="50.0001" fill="#FFFFFF"/>
   </g>
-
-
   <g id="dart">
-
-    <polygon points="64,64 67.5,58.5 69.5,60.5" fill="#8A9BA8" />
-
-
-    <path d="M 90 38 C 104 43, 120 40, 126 26 C 120 19, 112 18, 105 23 Z" fill="url(#finBottomGrad)" />
-
-
-    <path d="M 90 38 C 85 24, 88 8, 102 2 C 109 8, 110 16, 105 23 Z" fill="url(#finTopGrad)" />
-
-
-    <path d="M 90 38 L 107 21" stroke="#084C7D" stroke-width="1.2" stroke-linecap="round" />
-
-
-    <path d="M 67.5 58.5
-             C 71 52, 79 43, 90 34
-             C 93 32, 96 35, 94 38
-             C 85 49, 76 57, 69.5 60.5
-             Z" fill="url(#barrelGrad)" />
-
-
-    <path d="M 70 56 C 74.5 49.5, 81 42, 89.5 35.5" stroke="#6BC5F8" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6" />
+    <polygon points="241.6598,258.3365 256.2431,235.4198 264.5765,243.7531" fill="#8A9BA8"/>
+    <path d="M 349.9934,150.0029 C 408.3269,170.8363 474.9937,158.3362 499.9937,100.0028 C 474.9937,70.836 441.6603,66.6693 412.4935,87.5027 Z" fill="url(#finBottomGrad)"/>
+    <path d="M 349.9934,150.0029 C 329.16,91.6694 341.66,25.0026 399.9935,0.0025 C 429.1602,25.0026 433.3269,58.336 412.4935,87.5027 Z" fill="url(#finTopGrad)"/>
+    <path d="M 349.9934,150.0029 L 420.8269,79.1694" stroke="#084C7D" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 256.2431,235.4198 C 270.8265,208.3364 304.1599,170.8363 349.9934,133.3362 C 362.4934,125.0028 374.9934,137.5028 366.6601,150.0029 C 329.16,195.8363 291.6599,229.1697 264.5765,243.7531 Z" fill="url(#barrelGrad)"/>
+    <path d="M 266.6598,225.0031 C 285.4099,197.9197 312.4933,166.6696 347.91,139.5862" stroke="#6BC5F8" stroke-width="6.25" stroke-linecap="round" fill="none" opacity="0.6"/>
   </g>
 </svg>

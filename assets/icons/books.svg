@@ -1,53 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="500" height="500">
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
   <g id="book-green">
-    <rect x="32" y="68" width="48" height="128" rx="4" fill="#36a84b" />
-    <path d="M72 68h4a4 4 0 0 1 4 4v120a4 4 0 0 1-4 4h-4z" fill="#22863a" />
-    <rect x="32" y="84" width="48" height="5" fill="#28923f" />
-    <rect x="32" y="93" width="48" height="3" fill="#22863a" />
-    <rect x="32" y="165" width="48" height="5" fill="#28923f" />
-    <rect x="32" y="174" width="48" height="3" fill="#22863a" />
-    <rect x="52" y="108" width="8" height="12" fill="#e5e7eb" />
-    <rect x="52" y="124" width="8" height="28" fill="#e5e7eb" />
+    <rect x="62.5" y="132.8125" width="93.75" height="250" rx="7.8125" fill="#36a84b"/>
+    <path d="M 140.625,132.8125 l 7.8125,0 a 7.8125,7.8125 0 0,1 7.8125,7.8125 l 0,234.375 a 7.8125,7.8125 0 0,1 -7.8125,7.8125 l -7.8125,0 z" fill="#22863a"/>
+    <rect x="62.5" y="164.0625" width="93.75" height="9.7656" fill="#28923f"/>
+    <rect x="62.5" y="181.6406" width="93.75" height="5.8594" fill="#22863a"/>
+    <rect x="62.5" y="322.2656" width="93.75" height="9.7656" fill="#28923f"/>
+    <rect x="62.5" y="339.8438" width="93.75" height="5.8594" fill="#22863a"/>
+    <rect x="101.5625" y="210.9375" width="15.625" height="23.4375" fill="#e5e7eb"/>
+    <rect x="101.5625" y="242.1875" width="15.625" height="54.6875" fill="#e5e7eb"/>
   </g>
-
-
   <g id="book-red">
-    <rect x="80" y="28" width="48" height="168" rx="4" fill="#e32636" />
-    <path d="M120 28h4a4 4 0 0 1 4 4v160a4 4 0 0 1-4 4h-4z" fill="#b91c29" />
-    <rect x="80" y="54" width="48" height="5" fill="#c71f2d" />
-    <rect x="80" y="63" width="48" height="3" fill="#b91c29" />
-    <rect x="80" y="162" width="48" height="5" fill="#c71f2d" />
-    <rect x="80" y="171" width="48" height="3" fill="#b91c29" />
-    <rect x="100" y="80" width="8" height="64" fill="#e5e7eb" />
+    <rect x="156.25" y="54.6875" width="93.75" height="328.125" rx="7.8125" fill="#e32636"/>
+    <path d="M 234.375,54.6875 l 7.8125,0 a 7.8125,7.8125 0 0,1 7.8125,7.8125 l 0,312.5 a 7.8125,7.8125 0 0,1 -7.8125,7.8125 l -7.8125,0 z" fill="#b91c29"/>
+    <rect x="156.25" y="105.4688" width="93.75" height="9.7656" fill="#c71f2d"/>
+    <rect x="156.25" y="123.0469" width="93.75" height="5.8594" fill="#b91c29"/>
+    <rect x="156.25" y="316.4062" width="93.75" height="9.7656" fill="#c71f2d"/>
+    <rect x="156.25" y="333.9844" width="93.75" height="5.8594" fill="#b91c29"/>
+    <rect x="195.3125" y="156.25" width="15.625" height="125" fill="#e5e7eb"/>
   </g>
-
-
   <g id="book-yellow">
-    <rect x="128" y="44" width="48" height="152" rx="4" fill="#ffd269" />
-    <path d="M168 44h4a4 4 0 0 1 4 4v144a4 4 0 0 1-4 4h-4z" fill="#f5b035" />
-    <rect x="128" y="60" width="48" height="5" fill="#f8be47" />
-    <rect x="128" y="69" width="48" height="3" fill="#f5b035" />
-    <rect x="128" y="164" width="48" height="5" fill="#f8be47" />
-    <rect x="128" y="173" width="48" height="3" fill="#f5b035" />
-    <rect x="148" y="96" width="8" height="44" fill="#e8941a" />
+    <rect x="250" y="85.9375" width="93.75" height="296.875" rx="7.8125" fill="#ffd269"/>
+    <path d="M 328.125,85.9375 l 7.8125,0 a 7.8125,7.8125 0 0,1 7.8125,7.8125 l 0,281.25 a 7.8125,7.8125 0 0,1 -7.8125,7.8125 l -7.8125,0 z" fill="#f5b035"/>
+    <rect x="250" y="117.1875" width="93.75" height="9.7656" fill="#f8be47"/>
+    <rect x="250" y="134.7656" width="93.75" height="5.8594" fill="#f5b035"/>
+    <rect x="250" y="320.3125" width="93.75" height="9.7656" fill="#f8be47"/>
+    <rect x="250" y="337.8906" width="93.75" height="5.8594" fill="#f5b035"/>
+    <rect x="289.0625" y="187.5" width="15.625" height="85.9375" fill="#e8941a"/>
   </g>
-
-
   <g id="book-blue">
-    <rect x="176" y="68" width="48" height="128" rx="4" fill="#3a91d4" />
-    <path d="M216 68h4a4 4 0 0 1 4 4v120a4 4 0 0 1-4 4h-4z" fill="#2773b0" />
-    <rect x="176" y="84" width="48" height="5" fill="#2f80c2" />
-    <rect x="176" y="93" width="48" height="3" fill="#2773b0" />
-    <rect x="176" y="165" width="48" height="5" fill="#2f80c2" />
-    <rect x="176" y="174" width="48" height="3" fill="#2773b0" />
-    <circle cx="200" cy="120" r="4" fill="#0d5c9a" />
-    <rect x="196" y="128" width="8" height="28" fill="#0d5c9a" />
+    <rect x="343.75" y="132.8125" width="93.75" height="250" rx="7.8125" fill="#3a91d4"/>
+    <path d="M 421.875,132.8125 l 7.8125,0 a 7.8125,7.8125 0 0,1 7.8125,7.8125 l 0,234.375 a 7.8125,7.8125 0 0,1 -7.8125,7.8125 l -7.8125,0 z" fill="#2773b0"/>
+    <rect x="343.75" y="164.0625" width="93.75" height="9.7656" fill="#2f80c2"/>
+    <rect x="343.75" y="181.6406" width="93.75" height="5.8594" fill="#2773b0"/>
+    <rect x="343.75" y="322.2656" width="93.75" height="9.7656" fill="#2f80c2"/>
+    <rect x="343.75" y="339.8438" width="93.75" height="5.8594" fill="#2773b0"/>
+    <circle cx="390.625" cy="234.375" r="7.8125" fill="#0d5c9a"/>
+    <rect x="382.8125" y="250" width="15.625" height="54.6875" fill="#0d5c9a"/>
   </g>
-
-
   <g id="shelf">
-    <rect x="0" y="196" width="256" height="32" rx="8" fill="#a86424" />
-    <path d="M0 220h256v0a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8v0z" fill="#8a4f19" />
+    <rect x="0" y="382.8125" width="500" height="62.5" rx="15.625" fill="#a86424"/>
+    <path d="M 0,429.6875 l 500,0 l 0,0 a 15.625,15.625 0 0,1 -15.625,15.625 L 15.625,445.3125 a 15.625,15.625 0 0,1 -15.625,-15.625 l 0,0 z" fill="#8a4f19"/>
   </g>
 </svg>

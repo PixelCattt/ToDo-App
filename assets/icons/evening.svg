@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
   <defs>
-    <linearGradient id="moon" x1="5" y1="3" x2="18" y2="21" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFDB7E" />
-      <stop offset="1" stop-color="#F2A43A" />
+    <linearGradient id="moon" x1="79.4917" y1="13.122" x2="421.6037" y2="486.8155" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDB7E"/>
+      <stop offset="1" stop-color="#F2A43A"/>
     </linearGradient>
     <mask id="crescent-cutout">
-      <rect width="24" height="24" fill="#fff" />
-      <circle cx="17.2" cy="8.8" r="8.2" fill="#000" />
+      <rect width="631.5914" height="631.5914" fill="#fff" x="-52.0898" y="-65.827"/>
+      <circle cx="400.5507" cy="165.7566" r="215.7937" fill="#000"/>
     </mask>
   </defs>
-  <circle cx="12" cy="12" r="9.5" fill="url(#moon)" mask="url(#crescent-cutout)" />
-  <path d="M5.36 7.35a8.1 8.1 0 0 0 0 9.3" fill="none" stroke="#FFF1C4" stroke-width="1.15" stroke-linecap="round" opacity=".75" />
+  <circle cx="263.7059" cy="249.9687" r="250.0049" fill="url(#moon)" mask="url(#crescent-cutout)"/>
+  <path d="M 88.9656,127.5979 a 213.162,213.162 0 0,0 0,244.7417" fill="none" stroke="#FFF1C4" stroke-width="30.2638" stroke-linecap="round" opacity=".75"/>
 </svg>

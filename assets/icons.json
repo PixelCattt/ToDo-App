@@ -5,6 +5,7 @@
   "books": "icons/books.svg",
   "brain": "icons/brain.svg",
   "cat": "icons/cat.svg",
+  "pet": "icons/pet.svg",
   "check": "icons/check.svg",
   "cloud-and-sun": "icons/cloud-and-sun.svg",
   "command": "icons/command.svg",
@@ -42,5 +43,6 @@
   "target": "icons/target.svg",
   "trash1": "icons/trash1.svg",
   "trash2": "icons/trash2.svg",
-  "clock": "icons/clock.svg"
+  "clock": "icons/clock.svg",
+  "duplicate": "icons/duplicate.svg"
 }

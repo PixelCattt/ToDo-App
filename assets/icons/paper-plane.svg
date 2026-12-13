@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Colored paper plane icon">
-  <polygon points="56.3,9.05 7.7,30.65 25.25,38.75" fill="#38bdf8" />
-  <polygon points="56.3,9.05 25.25,38.75 45.5,53.6" fill="#0ea5e9" />
-  <polygon points="25.25,38.75 30.65,52.25 37.4,47.525" fill="#0284c7" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="Colored paper plane icon">
+  <polygon points="500,20.8047 -0.0625,243.0547 180.5156,326.3984" fill="#38bdf8"/>
+  <polygon points="500,20.8047 180.5156,326.3984 388.875,479.1953" fill="#0ea5e9"/>
+  <polygon points="180.5156,326.3984 236.0781,465.3047 305.5312,416.6875" fill="#0284c7"/>
 </svg>
