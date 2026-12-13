@@ -1,4 +1,4 @@
-//! Translations. Every `langs/*.json` next to the Cargo.toml is embedded into the exe at
+//! Translations. Every `langs/*.json` next to the cargo.toml is embedded into the exe at
 //! compile time, so the binary carries every language and switches at runtime by locale.
 
 use serde::Deserialize;

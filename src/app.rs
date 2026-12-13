@@ -153,8 +153,18 @@ impl Clock {
 fn svg_rgba(svg_bytes: &[u8], size: u32) -> Option<(u32, u32, Vec<u8>)> {
     let opt = resvg::usvg::Options::default();
     let tree = resvg::usvg::Tree::from_data(svg_bytes, &opt).ok()?;
+    let sw = tree.size().width();
+    let sh = tree.size().height();
+    // uniform scale so the icon keeps its aspect ratio; bounding box touches at least 2 opposite sides
+    let scale = (size as f32 / sw).min(size as f32 / sh);
+    let dw = sw * scale;
+    let dh = sh * scale;
+    // center within the size x size canvas
+    let tx = (size as f32 - dw) * 0.5;
+    let ty = (size as f32 - dh) * 0.5;
+    let ts = resvg::tiny_skia::Transform::from_scale(scale, scale)
+        .post_translate(tx, ty);
     let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size)?;
-    let ts = resvg::tiny_skia::Transform::from_scale(size as f32 / tree.size().width(), size as f32 / tree.size().height());
     resvg::render(&tree, ts, &mut pixmap.as_mut());
     Some((size, size, pixmap.take()))
 }
@@ -397,6 +407,7 @@ struct Toast {
 }
 
 #[derive(Clone, PartialEq)]
+#[allow(dead_code)]
 enum Popup {
     Settings,
     Cat(String),
@@ -408,6 +419,7 @@ enum Popup {
     Language,
 }
 
+#[allow(dead_code)]
 enum Act {
     Toggle(String),
     SetStatus(String, Status),
@@ -862,7 +874,6 @@ impl Ui {
                 _ => {}
             }
             let Some(s) = state.as_mut() else { continue };
-            let today = self.clock.today_iso();
             match a {
                 Act::Toggle(id) => {
                     let (was_done, idx) = (s.task(&id).is_some_and(|x| x.done), Self::active_index(s, &id));
@@ -937,7 +948,7 @@ impl Ui {
                     None => self.toast(t, lang_t(&self.locale, "category.nothing_to_clear"), None),
                 },
                 Act::AddTask(text) => {
-                    s.add_task(&text, &today, now);
+                    s.add_task(&text, now);
                 }
                 Act::SetDate(id, d) => {
                     if let Some(x) = s.task_mut(&id) {
@@ -1091,7 +1102,7 @@ impl Ui {
                 1 => polyline(p, &[c + Vec2::new(-4.67 * s, 0.0), c + Vec2::new(4.67 * s, 0.0)], 1.35, col),
                 2 => {
                     let rot = fx::tween(ctx, id.with("r"), on, 0.3, spring);
-                    glyph_at(p, ctx, "pin", art::PIN_SVG, c, 16.0, s, (-30.0f32 * rot).to_radians(), col);
+                    glyph_at(p, ctx, "pin", art::PIN_SVG, c, 16.0, s, (-45.0f32 * rot).to_radians(), col);
                 }
                 _ => draw_dots3(p, c, 16.0 * s, col),
             }
@@ -1189,9 +1200,13 @@ impl Ui {
                     let resp_e = ed.add(egui::TextEdit::singleline(&mut name).font(f_semi(13.5)).frame(false).desired_width(90.0).char_limit(24));
                     resp_e.request_focus();
                     let esc = ui.input(|i| i.key_pressed(Key::Escape));
-                    if resp_e.lost_focus() && !esc {
+                    let enter = ui.input(|i| i.key_pressed(Key::Enter)) && resp_e.has_focus();
+                    let clicked_outside = ui.input(|i| i.pointer.any_pressed()) && !resp_e.hovered();
+                    if esc {
+                        // cancel rename, discard changes
+                    } else if enter || clicked_outside || resp_e.lost_focus() {
                         state.rename_cat(&rid, &name);
-                    } else if !resp_e.lost_focus() && !esc {
+                    } else {
                         self.rename = Some((rid, name));
                     }
                 } else {
@@ -2037,10 +2052,6 @@ impl Ui {
                     let rr = Rect::from_center_size(cr.center(), cr.size() * sc);
                     ui.painter().rect_filled(rr, Rounding::same(13.0), hex(bg));
                     txt(ui.painter(), Pos2::new(rr.left() + 11.0 * sc, rr.center().y), Align2::LEFT_CENTER, tg, f_semi(12.5 * sc), hex(fg));
-                    let xh = fx::tween(ctx, bid.with("x"), resp.hovered(), 0.15, |v| v);
-                    if xh > 0.0 {
-                        draw_x(ui.painter(), Pos2::new(cr.right() - 11.0 + 5.0 * (1.0 - xh), cr.center().y), 13.0, 1.2, fade(hex(fg), 0.7 * xh));
-                    }
                     if resp.on_hover_text(lang_t(&self.locale, "dialog.click_to_remove")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         remove = Some(i);
                     }
@@ -2268,27 +2279,14 @@ impl Ui {
                     ui.set_width(menu_w);
                     match &popup {
                         Popup::Settings => {
-                            let (auto, pinned) = (sh.autostart(), sh.pinned());
+                            let auto = sh.autostart();
                             if self.m_item(ui, ctx, Some("command"), None, lang_t(&self.locale, "settings.autostart"), auto, false, true) {
                                 self.acts.push(Act::AutoStart);
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("pin"), None, lang_t(&self.locale, "settings.always_on_top"), pinned, false, true) {
-                                self.acts.push(Act::Pin);
-                                close = true;
-                            }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "settings.clear_completed"), false, false, true) {
-                                self.acts.push(Act::ClearCompleted);
-                                close = true;
-                            }
                             if self.m_item(ui, ctx, Some("folder"), None, lang_t(&self.locale, "settings.open_folder"), false, false, true) {
                                 self.acts.push(Act::OpenData);
-                                close = true;
-                            }
-                            Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("globe"), None, lang_t(&self.locale, "settings.change_language"), false, false, true) {
-                                self.popup = Some((Popup::Language, pos + Vec2::new(0.0, 28.0)));
                                 close = true;
                             }
                             Self::m_sep(ui);
@@ -2322,6 +2320,10 @@ impl Ui {
                             for row in ICONS.chunks(cols) {
                                 ui.horizontal(|ui| {
                                     ui.spacing_mut().item_spacing = Vec2::new(2.0, 0.0);
+                                    let row_w = row.len() as f32 * cell + (row.len().saturating_sub(1) as f32) * 2.0;
+                                    let avail = ui.available_width();
+                                    let left = ((avail - row_w) / 2.0).max(0.0);
+                                    ui.add_space(left);
                                     for name in row {
                                         let (r, resp) = ui.allocate_exact_size(Vec2::splat(cell), Sense::click());
                                         let hov = fx::tween(ctx, ui.id().with(("ic", *name)), resp.hovered(), 0.15, spring);
@@ -2337,6 +2339,11 @@ impl Ui {
                                         }
                                     }
                                 });
+                            }
+                            Self::m_sep(ui);
+                            if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "settings.clear_completed"), false, false, true) {
+                                self.acts.push(Act::ClearCompleted);
+                                close = true;
                             }
                             Self::m_sep(ui);
                             if self.m_item(ui, ctx, Some("trash2"), None, lang_t(&self.locale, "settings.delete_list"), false, true, state.categories.len() > 1) {
@@ -2367,7 +2374,7 @@ impl Ui {
                                 }
                             }
                             Self::m_sep(ui);
-                            if self.m_item(ui, ctx, Some("notes"), None, lang_t(&self.locale, "dialog.duplicate"), false, false, true) {
+                            if self.m_item(ui, ctx, Some("duplicate"), None, lang_t(&self.locale, "dialog.duplicate"), false, false, true) {
                                 self.acts.push(Act::Duplicate(id.clone()));
                                 close = true;
                             }
@@ -2411,6 +2418,14 @@ impl Ui {
                             let cur = state.task(id).and_then(|t| Date::parse_iso(t.date()));
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
+                                let total_w: f32 = [
+                                    lang_t(&self.locale, "date.today"),
+                                    lang_t(&self.locale, "date.tomorrow"),
+                                    lang_t(&self.locale, "date.next_week"),
+                                ].iter().map(|l| text_width(ui.painter(), l, f_reg(12.5)) + 20.0).sum::<f32>() + 12.0;
+                                let avail = ui.available_width();
+                                let left = ((avail - total_w) / 2.0).max(0.0);
+                                ui.add_space(left);
                                 for (label, offset) in [(lang_t(&self.locale, "date.today"), 0), (lang_t(&self.locale, "date.tomorrow"), 1), (lang_t(&self.locale, "date.next_week"), 7)] {
                                     let w = text_width(ui.painter(), label, f_reg(12.5)) + 20.0;
                                     let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 28.0), Sense::click());
@@ -2488,7 +2503,7 @@ impl Ui {
                                 }
                             }
                             ui.add_space(6.0);
-                            if self.m_item(ui, ctx, None, None, lang_t(&self.locale, "date.clear_date"), false, false, true) {
+                            if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "date.clear_date"), false, false, true) {
                                 self.acts.push(Act::SetDate(id.clone(), String::new()));
                                 close = true;
                             }
@@ -2497,6 +2512,13 @@ impl Ui {
                             let cur = state.task(id).map(|t| t.time().to_string()).unwrap_or_default();
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
+                                let total_w: f32 = ["09:00", "12:00", "15:00", "18:00"].iter().map(|v| {
+                                    let label = fmt_time(&self.date_fmt, v).replace(":00", "");
+                                    text_width(ui.painter(), &label, f_reg(12.5)) + 16.0
+                                }).sum::<f32>() + 18.0;
+                                let avail = ui.available_width();
+                                let left = ((avail - total_w) / 2.0).max(0.0);
+                                ui.add_space(left);
                                 for v in ["09:00", "12:00", "15:00", "18:00"] {
                                     let label = fmt_time(&self.date_fmt, v).replace(":00", "");
                                     let w = text_width(ui.painter(), &label, f_reg(12.5)) + 16.0;
@@ -2533,24 +2555,28 @@ impl Ui {
                                 }
                             });
                             ui.add_space(4.0);
-                            if self.m_item(ui, ctx, None, None, lang_t(&self.locale, "dialog.clear_time"), false, false, true) {
+                            if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "dialog.clear_time"), false, false, true) {
                                 self.acts.push(Act::SetTime(id.clone(), String::new()));
                                 close = true;
                             }
                         }
                         Popup::Language => {
                             Self::m_label(ui, lang_t(&self.locale, "settings.change_language"));
-                            for (lang, _, display) in todo_app::lang::LANGS {
-                                let sel = self.language == *lang;
-                                let display = if sel { format!("✓ {display}") } else { display.to_string() };
-                                if self.m_item(ui, ctx, None, None, &display, sel, false, true) {
-                                    self.acts.push(Act::SetLanguage(lang.to_string()));
-                                    close = true;
+                            ui.centered_and_justified(|ui| {
+                                ui.set_width(200.0);
+                                for (lang, _, display) in todo_app::lang::LANGS {
+                                    let sel = self.language == *lang;
+                                    let display = if sel { format!("✓ {display}") } else { display.to_string() };
+                                    if self.m_item(ui, ctx, None, None, &display, sel, false, true) {
+                                        self.acts.push(Act::SetLanguage(lang.to_string()));
+                                        close = true;
+                                    }
                                 }
-                            }
+                            });
                         }
                     }
-                });
+                }
+            );
         });
         let just_opened = t - self.popup_t0 < 0.15;
         let clicked_outside = !just_opened && ctx.input(|i| i.pointer.any_pressed()) && ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| !area.response.rect.contains(p));

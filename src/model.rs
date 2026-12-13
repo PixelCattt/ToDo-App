@@ -268,7 +268,7 @@ impl State {
                 "fun" | "controller" | "🎮" => "controller",
                 "food" | "hamburger" | "🍳" => "hamburger",
                 "favorite" | "heart" | "❤️" | "❤" => "heart",
-                "pet" | "cat" | "🐾" => "cat",
+                "pet" | "cat" | "🐾" => "pet",
                 "notes" | "📝" => "notes",
                 _ => "notes",
             }.into();

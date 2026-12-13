@@ -14,7 +14,7 @@ mod imp {
     use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
     use windows_sys::Win32::Globalization::{
-        GetLocaleInfoEx, LOCALE_SSHORTDATE, LOCALE_STIMEFORMAT,
+        GetLocaleInfoEx, GetUserDefaultLocaleName, LOCALE_SSHORTDATE, LOCALE_STIMEFORMAT,
         LOCALE_SMONTHNAME1, LOCALE_SABBREVMONTHNAME1,
         LOCALE_SDAYNAME1, LOCALE_SABBREVDAYNAME1,
     };
@@ -25,14 +25,22 @@ mod imp {
 
     /// Query a string locale value from the user's default locale.
     fn get_locale_info(lctype: u32) -> String {
-        let mut buf = [0u16; 256];
+        let mut locale_buf = [0u16; 85];
         let n = unsafe {
-            GetLocaleInfoEx(std::ptr::null(), lctype, buf.as_mut_ptr(), buf.len() as i32)
+            GetUserDefaultLocaleName(locale_buf.as_mut_ptr(), locale_buf.len() as i32)
         };
         if n <= 1 {
             return String::new();
         }
-        String::from_utf16_lossy(&buf[..(n as usize - 1)])
+        let locale = String::from_utf16_lossy(&locale_buf[..(n as usize - 1)]);
+        let mut buf = [0u16; 256];
+        let m = unsafe {
+            GetLocaleInfoEx(locale.as_ptr() as *const u16, lctype, buf.as_mut_ptr(), buf.len() as i32)
+        };
+        if m <= 1 {
+            return String::new();
+        }
+        String::from_utf16_lossy(&buf[..(m as usize - 1)])
     }
 
     pub fn set_dpi_aware() {

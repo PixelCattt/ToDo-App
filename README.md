@@ -24,7 +24,7 @@ All translations live in `assets/langs/`:
 | `fr-FR.json` | Français (France) |
 | `ru-RU.json` | Русский (Россия) |
 
-`assets/langs.json` maps each locale to its human-readable display name (used in the in-app language picker). Every `langs/*.json` is embedded into the exe at compile time via `build.rs`, so switching languages requires no external files.
+`assets/langs.json` maps each locale to its human-readable display name (used in the in-app language picker). Every `langs/*.json` is embedded into the exe at compile time via `Build.rs`, so switching languages requires no external files.
 
 ## Date/time formatting
 
@@ -99,7 +99,7 @@ Data compatibility is preserved: unknown fields, null vs missing, and array orde
 
 ## Notes
 
-- `build.rs` generates `icons_generated.rs` and `langs_generated.rs` into `OUT_DIR` (inside `target/`), so nothing is left in `src/` after building.
+- `Build.rs` generates `icons_generated.rs` and `langs_generated.rs` into `OUT_DIR` (inside `target/`), so nothing is left in `src/` after building.
 - `cargo clean` removes all generated artifacts.
 - Do not reuse `target/` across different profiles/features — stale artifacts can cause link failures (`cargo clean` between switches).
 - Stop `ToDo-App.exe` before rebuilding on Windows to avoid file-lock errors.

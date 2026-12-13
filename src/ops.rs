@@ -11,7 +11,7 @@ use std::hash::{BuildHasher, Hasher};
 
 pub const ICONS: [&str; 18] = [
     "suitcase", "person", "books", "house", "health", "light-bulb", "bag", "paper-plane",
-    "sparkles", "target", "plant", "finance", "brain", "controller", "hamburger", "heart", "cat", "notes",
+    "sparkles", "target", "plant", "finance", "brain", "controller", "hamburger", "heart", "pet", "notes",
 ];
 
 pub fn normalize_icon(value: &str) -> &str {
@@ -32,7 +32,7 @@ pub fn normalize_icon(value: &str) -> &str {
         "fun" | "controller" | "🎮" => "controller",
         "food" | "hamburger" | "🍳" => "hamburger",
         "favorite" | "heart" | "❤️" | "❤" => "heart",
-        "pet" | "cat" | "🐾" => "cat",
+        "pet" | "cat" | "🐾" => "pet",
         "notes" | "📝" => "notes",
         _ => "notes",
     }
@@ -164,7 +164,7 @@ impl State {
 
     // ----- tasks -----
 
-    pub fn add_task(&mut self, text: &str, today: &str, now_ms: i64) -> String {
+    pub fn add_task(&mut self, text: &str, now_ms: i64) -> String {
         let p = parse_quick_add(text);
         let t = Task {
             id: uid(),
@@ -173,7 +173,7 @@ impl State {
             time: Some(p.time),
             status: Status::Todo,
             done: false,
-            date: Some(today.into()),
+            date: None,
             desc: Some(String::new()),
             priority: Some(p.priority.into()),
             tags: vec![],
