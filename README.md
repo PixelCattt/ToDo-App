@@ -1,105 +1,99 @@
 # ToDo-App
 
-A standalone Rust desktop todo widget — zero Electron, zero Tauri, zero WebView. Painted by hand with `eframe`/`egui` and SVG icons rasterized via `resvg`/`tiny-skia`.
+A Simple Desktop ToDo-App written in Rust.
 
 ## Features
 
-- Standalone Windows binary (NSIS installer parity)
-- System tray with show/hide, autostart ("Start with Windows"), always-on-top, reset position, quit
-- Global hotkey: `Alt+Shift+T` to toggle visibility
-- Categories with icons, tasks with priority/status/due date/time/tags/subtasks/notes
-- Quick-add parsing (`!high`, `at 6pm`, etc.)
-- Daily footer scenes with switch animation on click
-- Undo toasts for delete/move/clear actions
-- All user-facing strings externalized to JSON language files
+- **ToDos** with Priority, Status, Date/Time, Labels, Sub-Tasks and Notes
+- **Quick Add** Automatically Fills in Everything You Specify
+- **Undo Toasts** for Deleting, Moving and Clearing ToDos
+- **Global Hotkey** that Toggles the Window for Quick Access
+- **System Tray Icon** with Auto-Start and Always-on-Top
 
-## Language files
+## Quick Add
 
-All translations live in `assets/langs/`:
+Type into the Quick-Add Bar. Any Word that starts with `!`, `#` or `@` is treated as a Token — provided it has a Space on both Sides and no Spaces inside it. Everything that is not recognized as a Token becomes a Part of the ToDo's Title.
 
-| File | Name |
-|------|------|
-| `en-US.json` | English (United States) |
-| `de-DE.json` | Deutsch (Deutschland) |
-| `fr-FR.json` | Français (France) |
-| `ru-RU.json` | Русский (Россия) |
+### Priority: `!<priority>`
 
-`assets/langs.json` maps each locale to its human-readable display name (used in the in-app language picker). Every `langs/*.json` is embedded into the exe at compile time via `Build.rs`, so switching languages requires no external files.
+Sets the Priority of the ToDo. <br>
+If multiple Valid Tokens appear, only the Last Valid One is used.
 
-## Date/time formatting
+| Token          | Priority |
+|:--------------|:--------|
+| `!hi`, `!high` | high     |
+| `!med`, `!medium` | medium |
+| `!lo`, `!low`  | low      |
 
-Dates and times follow the **system locale** on Windows (via Win32 `GetLocaleInfoEx`): month names, weekday names, AM/PM designators, time separator, and date order (month-first vs day-first) all adapt to the user's regional settings. Translation text (UI labels) stays in English by default.
+### Labels: `#<label>`
 
-## License
+Adds Labels to the ToDo. <br>
+Repeatable, Add as many as you Like.
 
-`license = "EUSL"` — Ethical Use Software License v1: https://raw.githubusercontent.com/PixelCattt/Ethical-Use-Software-License/refs/heads/V1/EUSL-V1.txt
+| Token           | Result                         |
+|:---------------|:------------------------------|
+| `#Work`         | Label `Work`                   |
+| `#Work #Urgent` | Label `Work` and `Urgent`      |
 
-## Build
+### Date & Time: `@<date>|<time>`
 
-Requires Rust (stable) on Windows.
+Sets the Date and Time of the ToDo. <br>
+If multiple Valid Tokens appear, only the Last Valid One is used.
+
+Dates can be specified in the following Formats:
+
+| Token    | Meaning      |
+| :--------| :------------|
+| `@08`         | 8th of the Current Month |
+| `@05-08`       | 8th May of the Current Year |
+| `@2026-05-08` | 8th May 2026              |
+
+Times can be specified in the following Formats:
+
+| Token    | Meaning      |
+| :--------| :------------|
+| `@2PM`   | 2PM Today  |
+| `@2:30PM` | 2:30PM Today |
+| `@14:00`  | 2PM Today  |
+| `@14:30`  | 2:30PM Today  |
+
+Combined Dates and Times can be specified in the following Formats:
+
+| Token    | Meaning      |
+| :--------| :------------|
+| `@05-08\|2PM`        | 8th May of the Current Year at 2PM                          |
+| `@2026-05-08\|14:30` | 8th May 2026 at 2:30PM                   |
+
+Relative Dates and Times can be specified in the following Formats:
+
+| Token    | Meaning      |
+| :--------| :------------|
+| `@20m`        | 20 Minutes from Now                              |
+| `@5h20m`        | 5 Hours and 20 Minutes from Now                              |
+| `@2d5h20m`        | 2 Days, 5 Hours and 20 Minutes from Now                              |
+| `@1w2d5h20m` | 1 Week, 2 Days, 5 Hours and 20 Minutes from Now |
+
+Combined Relative Dates and Times can be specified in the following Formats:
+
+| Token    | Meaning      |
+| :--------| :------------|
+| `@5h20m\|2PM`   | 5h20m from Now → 2PM on that Day     |
+| `@1w2d5h20m\|14:30`   | 1w2d5h20m from Now → 2:30PM on that Day     |
+
+<sub> * All Numbers can be Specified with and without leading Zeros! </sub>
+
+## Building
+
+The GUI Targets Windows and needs Rust Installed.
 
 ```bash
-cargo build              # debug
-cargo build --release    # release (LTO, stripped, opt-level=s)
-cargo test               # run unit tests
-cargo check --all-targets --no-default-features  # lib-only check (no GUI deps)
+cargo build --release     # Release
+cargo build               # Debug
 ```
 
-### Feature flags
+The release binary is `target/release/ToDo-App.exe`.
 
-- `gui` (default): `eframe`, `tray-icon`, `global-hotkey`, `auto-launch`, `single-instance`, `chrono`, `image`, `resvg`, `windows-sys`
-- No-default-features: builds the core library only (no GUI, no tray, no hotkeys) — useful for CI/tests on non-Windows
+## Data
 
-## Project structure
-
-```
-assets/
-├── app.svg                 # window / tray icon (root, no icons/ prefix)
-├── icons.json              # icon name → file path mapping (build.rs input)
-├── langs.json              # locale → display name mapping (build.rs input)
-├── icons/                  # 42 SVG category / UI icons
-│   ├── bag.svg, books.svg, ... , clock.svg
-│   └── ...
-└── langs/                  # translation JSON files
-    ├── en-US.json
-    ├── de-DE.json
-    ├── fr-FR.json
-    └── ru-RU.json
-
-src/
-├── app.rs                  # egui UI, painting, animations, popups, language picker
-├── art.rs                  # hand-drawn SVG scene layers, logo, pin art
-├── build.rs                # compile-time code generation from assets JSON
-├── civil.rs                # civil calendar date math (no chrono dependency)
-├── format.rs               # time/date/tag/greeting formatting (system locale aware)
-├── fx.rs                   # easing / texture helpers
-├── geometry.rs             # layout constants
-├── js.rs                   # whitespace regex (quick-add parsing)
-├── lang.rs                 # translation lookup (t/tr), LANGS static from build.rs
-├── lib.rs                  # crate root
-├── main.rs                 # entry point, system locale, App bootstrap
-├── model.rs                # State, Task, Category, Status, Priority
-├── ops.rs                  # state operations (undo-capable), ICONS, seed
-├── platform.rs             # Win32 calls (DPI, monitors, locale info)
-├── quick_add.rs            # natural-language task parsing
-├── scenes.rs               # daily footer scene data
-├── shell.rs                # shared state, debounced saver, tray/hotkey routing
-├── sort.rs                 # task/category sorting
-└── storage.rs              # JSON load/save with atomic writes and backups
-```
-
-## Runtime data
-
-- `%APPDATA%\ToDo-App\todo.json` — live task data
-- `%APPDATA%\ToDo-App\todo.bak.json` — automatic backup before each save
-- `%APPDATA%\ToDo-App\backups\todo-{day}.json` — daily dated backups
-- `%APPDATA%\ToDo-App\app.log` — startup/shutdown log
-
-Data compatibility is preserved: unknown fields, null vs missing, and array order are never discarded. A file that exists but is unreadable is never overwritten.
-
-## Notes
-
-- `Build.rs` generates `icons_generated.rs` and `langs_generated.rs` into `OUT_DIR` (inside `target/`), so nothing is left in `src/` after building.
-- `cargo clean` removes all generated artifacts.
-- Do not reuse `target/` across different profiles/features — stale artifacts can cause link failures (`cargo clean` between switches).
-- Stop `ToDo-App.exe` before rebuilding on Windows to avoid file-lock errors.
+ToDos are Stored in `%APPDATA%\ToDo-App\todo.json`, with Automatic Backups before every Save.
+Unknown Fields, Missing Values and Array Order are Preserved, a File that cannot be Read is never Overwritten.
