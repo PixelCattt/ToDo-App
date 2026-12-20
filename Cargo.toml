@@ -46,8 +46,6 @@ serde = { version = "1", features = ["derive"] }
 
 serde_json = { version = "1", features = ["preserve_order"] }
 
-regex = { version = "1", default-features = false, features = ["std", "perf"] }
-
 once_cell = { version = "1", features = ["std"] }
 
 eframe = { version = "0.29", optional = true, default-features = false, features = ["glow", "default_fonts"] }

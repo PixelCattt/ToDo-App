@@ -948,7 +948,7 @@ impl Ui {
                     None => self.toast(t, lang_t(&self.locale, "category.nothing_to_clear"), None),
                 },
                 Act::AddTask(text) => {
-                    s.add_task(&text, now);
+                    s.add_task(&text, now, self.clock.tz_offset_min);
                 }
                 Act::SetDate(id, d) => {
                     if let Some(x) = s.task_mut(&id) {

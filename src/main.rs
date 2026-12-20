@@ -41,17 +41,32 @@ fn main() {
             let d = sdf.find('d').unwrap_or(usize::MAX);
             m < d
         };
+        // English fallbacks in case the OS locale APIs return empty strings
+        const ENGLISH_MONTH_NAMES: [&str; 12] = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        ];
+        const ENGLISH_ABBREV_MONTH_NAMES: [&str; 12] = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ];
+        const ENGLISH_WEEKDAY_NAMES: [&str; 7] = [
+            "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+        ];
+        const ENGLISH_ABBREV_WEEKDAY_NAMES: [&str; 7] = [
+            "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
+        ];
         let mut mn_arr: [&'static str; 12] = [""; 12];
         let mut amn_arr: [&'static str; 12] = [""; 12];
         let mut wn_arr: [&'static str; 7] = [""; 7];
         let mut awn_arr: [&'static str; 7] = [""; 7];
         for i in 0..12 {
-            mn_arr[i] = &*Box::leak(mn[i].clone().into_boxed_str());
-            amn_arr[i] = &*Box::leak(amn[i].clone().into_boxed_str());
+            mn_arr[i] = &*Box::leak(if mn[i].is_empty() { ENGLISH_MONTH_NAMES[i].to_string() } else { mn[i].clone() }.into_boxed_str());
+            amn_arr[i] = &*Box::leak(if amn[i].is_empty() { ENGLISH_ABBREV_MONTH_NAMES[i].to_string() } else { amn[i].clone() }.into_boxed_str());
         }
         for i in 0..7 {
-            wn_arr[i] = &*Box::leak(wn[i].clone().into_boxed_str());
-            awn_arr[i] = &*Box::leak(awn[i].clone().into_boxed_str());
+            wn_arr[i] = &*Box::leak(if wn[i].is_empty() { ENGLISH_WEEKDAY_NAMES[i].to_string() } else { wn[i].clone() }.into_boxed_str());
+            awn_arr[i] = &*Box::leak(if awn[i].is_empty() { ENGLISH_ABBREV_WEEKDAY_NAMES[i].to_string() } else { awn[i].clone() }.into_boxed_str());
         }
         todo_app::format::SystemDateFmt {
             month_names: mn_arr,

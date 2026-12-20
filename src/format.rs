@@ -65,25 +65,52 @@ pub fn fmt_time(fmt: &SystemDateFmt, hhmm: &str) -> String {
     }
 }
 
-/// `Today, Dec 9` / `Tomorrow, Dec 10` / `Yesterday, Dec 8` / `Fri, Dec 18`.
-/// Uses the system's month names, weekday names and date order.
+/// Ordinal suffix: 1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th, 11 -> 11th, 21 -> 21st, etc.
+fn ordinal(n: u32) -> String {
+    let suffix = if (11..=13).contains(&(n % 100)) {
+        "th"
+    } else {
+        match n % 10 {
+            1 => "st",
+            2 => "nd",
+            3 => "rd",
+            _ => "th",
+        }
+    };
+    format!("{n}{suffix}")
+}
+
+/// `Sun, 20th December` / `Sun, 20th December (Today)` / `Mon, 21st December (Tomorrow)`
+/// Same month: `20th December (Today)` / `25th December` / `19th December (Yesterday)`.
+/// Different year adds ` 2027` at the end: `Sun, 20th December 2027`.
 pub fn fmt_date(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date) -> String {
     let Some(d) = Date::parse_iso(iso) else { return String::new() };
+    let day_diff = d.days() - today.days();
+
+    let day_str = ordinal(d.d);
     let month = fmt.month_names[d.m as usize - 1];
-    let md = if fmt.date_is_month_first {
-        format!("{} {}", month, d.d)
-    } else {
-        format!("{} {}", d.d, month)
-    };
-    match d.days() - today.days() {
-        0 => tr(translation_locale, "date.today_full", &[("md", &md)]),
-        1 => tr(translation_locale, "date.tomorrow_full", &[("md", &md)]),
-        -1 => tr(translation_locale, "date.yesterday_full", &[("md", &md)]),
-        _ => {
-            let wd = fmt.weekday_names[d.weekday() as usize];
-            tr(translation_locale, "date.weekday_full", &[("weekday", wd), ("md", &md)])
-        }
+    let wd = fmt.abbreviated_weekday_names[d.weekday() as usize];
+
+    let mut out = format!("{}, {} {}", wd, day_str, month);
+
+    // Append year only when different from today's year
+    if d.y != today.y {
+        out.push_str(&format!(", {}", d.y));
     }
+
+    // Today / Tomorrow / Yesterday wrapper (applies regardless of month/year)
+    let label = match day_diff {
+        0 => Some("date.today"),
+        1 => Some("date.tomorrow"),
+        -1 => Some("date.yesterday"),
+        _ => None,
+    };
+    if let Some(key) = label {
+        let wrapper = tr(translation_locale, key, &[]);
+        out.push_str(&format!(" ({})", wrapper));
+    }
+
+    out
 }
 
 pub const TAG_COLORS: [(&str, &str); 6] = [
@@ -171,23 +198,34 @@ impl DateStyle {
 }
 
 /// Format a date using the system's date style and localized month/weekday names.
-pub fn fmt_date_style(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date, style: DateStyle) -> String {
+/// Same format as fmt_date: weekday, ordinal day, month name, optional year,
+/// optional (Today)/(Tomorrow)/(Yesterday) wrapper.
+pub fn fmt_date_style(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date, _style: DateStyle) -> String {
     let Some(d) = Date::parse_iso(iso) else { return String::new() };
+    let day_diff = d.days() - today.days();
+
+    let day_str = ordinal(d.d);
     let month = fmt.month_names[d.m as usize - 1];
-    let md = match style {
-        DateStyle::MonthFirst => format!("{month} {}", d.d),
-        _ => format!("{} {month}", d.d),
-    };
-    match d.days() - today.days() {
-        0 => tr(translation_locale, "date.today_full", &[("md", &md)]),
-        1 => tr(translation_locale, "date.tomorrow_full", &[("md", &md)]),
-        -1 => tr(translation_locale, "date.yesterday_full", &[("md", &md)]),
-        _ => {
-            let wd = fmt.weekday_names[d.weekday() as usize];
-            match style {
-                DateStyle::DayFirstNoComma => tr(translation_locale, "date.day_first_no_comma", &[("wd", wd), ("md", &md)]),
-                _ => tr(translation_locale, "date.weekday_month", &[("wd", wd), ("md", &md)]),
-            }
-        }
+    let wd = fmt.abbreviated_weekday_names[d.weekday() as usize];
+
+    let mut out = format!("{}, {} {}", wd, day_str, month);
+
+    // Append year only when different from today's year
+    if d.y != today.y {
+        out.push_str(&format!(", {}", d.y));
     }
+
+    // Today / Tomorrow / Yesterday wrapper (applies regardless of month/year)
+    let label = match day_diff {
+        0 => Some("date.today"),
+        1 => Some("date.tomorrow"),
+        -1 => Some("date.yesterday"),
+        _ => None,
+    };
+    if let Some(key) = label {
+        let wrapper = tr(translation_locale, key, &[]);
+        out.push_str(&format!(" ({})", wrapper));
+    }
+
+    out
 }

@@ -164,19 +164,19 @@ impl State {
 
     // ----- tasks -----
 
-    pub fn add_task(&mut self, text: &str, now_ms: i64) -> String {
-        let p = parse_quick_add(text);
+    pub fn add_task(&mut self, text: &str, now_ms: i64, tz_offset_min: i64) -> String {
+        let p = parse_quick_add(text, now_ms, tz_offset_min);
         let t = Task {
             id: uid(),
             cat_id: self.active_cat.clone(),
             title: p.title,
-            time: Some(p.time),
+            time: if p.time.is_empty() { None } else { Some(p.time) },
             status: Status::Todo,
             done: false,
-            date: None,
+            date: p.date,
             desc: Some(String::new()),
             priority: Some(p.priority.into()),
-            tags: vec![],
+            tags: p.labels,
             subtasks: vec![],
             notes: Some(String::new()),
             created_at: now_ms,
