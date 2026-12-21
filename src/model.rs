@@ -178,13 +178,10 @@ pub struct Task {
     pub notes: Option<String>,
     #[serde(rename = "createdAt", default, deserialize_with = "lenient_i64")]
     pub created_at: i64,
-    #[serde(
-        rename = "doneAt",
-        default,
-        with = "double_option",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "doneAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
     pub done_at: Option<Option<i64>>,
+    #[serde(rename = "modifiedAt", default, deserialize_with = "lenient_i64")]
+    pub modified_at: i64,
     #[serde(flatten)]
     pub extra: Extra,
 }

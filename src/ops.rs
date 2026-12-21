@@ -98,6 +98,7 @@ impl State {
             notes: Some(String::new()),
             created_at: now_ms,
             done_at: None,
+            modified_at: 0,
             extra: Extra::new(),
         };
         let sub = |text: &str, done: bool| Subtask { id: uid(), text: text.into(), done, extra: Extra::new() };
@@ -181,6 +182,7 @@ impl State {
             notes: Some(String::new()),
             created_at: now_ms,
             done_at: None,
+            modified_at: 0,
             extra: Extra::new(),
         };
         let id = t.id.clone();
@@ -196,6 +198,7 @@ impl State {
             t.status = s;
             t.done = s == Status::Done;
             t.done_at = Some(if t.done { Some(now_ms) } else { None });
+            t.modified_at = now_ms;
         }
     }
 
@@ -225,6 +228,7 @@ impl State {
         copy.done = false;
         copy.done_at = Some(None);
         copy.created_at = now_ms;
+        copy.modified_at = 0;
         for s in &mut copy.subtasks {
             s.id = uid();
         }
@@ -239,10 +243,11 @@ impl State {
         }
     }
 
-    pub fn set_priority(&mut self, id: &str, p: Priority) {
+    pub fn set_priority(&mut self, id: &str, p: Priority, now_ms: i64) {
         if let Some(t) = self.task_mut(id) {
             if t.priority.as_deref() != Some(p.as_str()) {
                 t.priority = Some(p.as_str().into());
+                t.modified_at = now_ms;
             }
         }
     }

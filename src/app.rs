@@ -912,7 +912,7 @@ impl Ui {
                         self.close_detail(t);
                     }
                 }
-                Act::SetPriority(id, p) => s.set_priority(&id, p),
+                Act::SetPriority(id, p) => s.set_priority(&id, p, now),
                 Act::ToggleShowDone => s.show_done = Some(!s.show_done.unwrap_or(false)),
                 Act::SelectCat(id) => {
                     if s.active_cat != id {
@@ -953,11 +953,13 @@ impl Ui {
                 Act::SetDate(id, d) => {
                     if let Some(x) = s.task_mut(&id) {
                         x.date = Some(d);
+                        x.modified_at = now;
                     }
                 }
                 Act::SetTime(id, tm) => {
                     if let Some(x) = s.task_mut(&id) {
                         x.time = Some(tm);
+                        x.modified_at = now;
                     }
                 }
                 Act::UndoLast => {
@@ -1446,7 +1448,7 @@ impl Ui {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn task_row(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, p: &egui::Painter, w: f32, task: &Task, i: usize, ghost: Option<(f64, f32)>, content_top: f32, any_ghost: bool, today_iso: &str, t: f64) {
+    fn task_row(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, _p: &egui::Painter, w: f32, task: &Task, i: usize, ghost: Option<(f64, f32)>, content_top: f32, any_ghost: bool, today_iso: &str, t: f64) {
         let id_s = task.id.clone();
         let meta = has_meta(task, today_iso);
         let full_h = if meta { 61.0 } else { 41.0 };
@@ -1480,7 +1482,7 @@ impl Ui {
         let off = Vec2::new(24.0 * leave, (1.0 - en) * 8.0 + gl);
         let alpha = en * (1.0 - leave);
         let r = layout.translate(off);
-        let mut rp = p.clone();
+        let mut rp = ui.painter().clone();
         rp.multiply_opacity(alpha);
 
         let id = ui.id().with(("row", &id_s));
@@ -1962,32 +1964,6 @@ impl Ui {
                     self.popup_t0 = t;
                 }
             }
-            // due date / time
-            for (kind, name, is_date) in [(1u8, lang_t(&self.locale, "dialog.due_date"), true), (2u8, lang_t(&self.locale, "dialog.time"), false)] {
-                let r = label(ui, kind, name, 38.0, 0.0);
-                let val = if is_date { task_snapshot.date() } else { task_snapshot.time() };
-                let empty = val.is_empty();
-                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else if is_date { fmt_date_style(&self.date_fmt, &self.locale, val, today, style) } else { fmt_time(&self.date_fmt, val) };
-                let overdue = is_date && !empty && Date::parse_iso(val).is_some_and(|d| d < today) && task_snapshot.status != Status::Done;
-                let col = if empty { MUTED } else if overdue { PINK } else { ACCENT };
-                let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
-                let w = text_width(ui.painter(), &shown, font.clone()) + 16.0;
-                let br = Rect::from_min_size(Pos2::new(vx(r) - 8.0, r.center().y - 14.0), Vec2::new(w, 28.0));
-                let bid = ui.id().with(("dprop", kind));
-                let resp = ui.interact(br, bid, Sense::click());
-                let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
-                ui.painter().rect_filled(br, Rounding::same(7.0), fade(HOVER, hov));
-                txt(ui.painter(), Pos2::new(br.left() + 8.0, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
-                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                    if is_date {
-                        let view = Date::parse_iso(val).unwrap_or(today);
-                        self.popup = Some((Popup::Date(id.to_string(), Date { d: 1, ..view }), br.left_bottom() + Vec2::new(0.0, 4.0)));
-                    } else {
-                        self.popup = Some((Popup::Time(id.to_string()), br.left_bottom() + Vec2::new(0.0, 4.0)));
-                    }
-                    self.popup_t0 = t;
-                }
-            }
             // priority chip
             let r = label(ui, 3, lang_t(&self.locale, "dialog.priority"), 38.0, 0.0);
             {
@@ -2010,6 +1986,48 @@ impl Ui {
                 txt(ui.painter(), Pos2::new(rr.left() + 11.0 + 10.0 + 5.0, rr.center().y), Align2::LEFT_CENTER, text, f_semi(12.5), fg);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     self.popup = Some((Popup::Priority(id.to_string()), cr.left_bottom() + Vec2::new(0.0, 4.0)));
+                    self.popup_t0 = t;
+                }
+            }
+            // due date
+            let r = label(ui, 1, lang_t(&self.locale, "dialog.due_date"), 38.0, 0.0);
+            {
+                let val = task_snapshot.date();
+                let empty = val.is_empty();
+                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else { fmt_date_style(&self.date_fmt, &self.locale, val, today, style) };
+                let overdue = !empty && Date::parse_iso(val).is_some_and(|d| d < today) && task_snapshot.status != Status::Done;
+                let col = if empty { MUTED } else if overdue { PINK } else { ACCENT };
+                let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
+                let w = text_width(ui.painter(), &shown, font.clone()) + 16.0;
+                let br = Rect::from_min_size(Pos2::new(vx(r) - 8.0, r.center().y - 14.0), Vec2::new(w, 28.0));
+                let bid = ui.id().with("dprop_date");
+                let resp = ui.interact(br, bid, Sense::click());
+                let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
+                ui.painter().rect_filled(br, Rounding::same(7.0), fade(HOVER, hov));
+                txt(ui.painter(), Pos2::new(br.left() + 8.0, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
+                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    let view = Date::parse_iso(val).unwrap_or(today);
+                    self.popup = Some((Popup::Date(id.to_string(), Date { d: 1, ..view }), br.left_bottom() + Vec2::new(0.0, 4.0)));
+                    self.popup_t0 = t;
+                }
+            }
+            // time
+            let r = label(ui, 2, lang_t(&self.locale, "dialog.time"), 38.0, 0.0);
+            {
+                let val = task_snapshot.time();
+                let empty = val.is_empty();
+                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else { fmt_time(&self.date_fmt, val) };
+                let col = if empty { MUTED } else { ACCENT };
+                let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
+                let w = text_width(ui.painter(), &shown, font.clone()) + 16.0;
+                let br = Rect::from_min_size(Pos2::new(vx(r) - 8.0, r.center().y - 14.0), Vec2::new(w, 28.0));
+                let bid = ui.id().with("dprop_time");
+                let resp = ui.interact(br, bid, Sense::click());
+                let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
+                ui.painter().rect_filled(br, Rounding::same(7.0), fade(HOVER, hov));
+                txt(ui.painter(), Pos2::new(br.left() + 8.0, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
+                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    self.popup = Some((Popup::Time(id.to_string()), br.left_bottom() + Vec2::new(0.0, 4.0)));
                     self.popup_t0 = t;
                 }
             }
@@ -2061,9 +2079,9 @@ impl Ui {
                     x = vx(r);
                     y += 32.0;
                 }
-                let ir = Rect::from_min_size(Pos2::new(x, y), Vec2::new(70.0, 26.0));
+                let ir = Rect::from_min_size(Pos2::new(x, y), Vec2::new(140.0, 26.0));
                 let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(ir).layout(egui::Layout::left_to_right(egui::Align::Center)));
-                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_tag")).color(MUTED)).frame(false).desired_width(62.0).char_limit(24).margin(egui::Margin::symmetric(4.0, 0.0)));
+                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_tag")).color(MUTED)).frame(false).desired_width(140.0).char_limit(24).margin(egui::Margin::symmetric(4.0, 0.0)));
                 let enter = resp.lost_focus() && ctx.input(|i| i.key_pressed(Key::Enter));
                 let comma = resp.has_focus() && self.tag_input.ends_with(',');
                 if (enter || comma) && !todo_app::js::js_trim(&self.tag_input).is_empty() {
@@ -2198,6 +2216,19 @@ impl Ui {
             }
             ui.add_space((box_r.height() - frame_resp.response.rect.height()).max(0.0));
             ui.add_space(14.0);
+            if task_now.modified_at > 0 {
+                use chrono::{DateTime, Local};
+                if let Some(dt) = DateTime::from_timestamp_millis(task_now.modified_at) {
+                    let l = dt.with_timezone(&Local);
+                    let fmt = match style {
+                        DateStyle::MonthFirst => l.format("%b %-d, %-I:%M %p").to_string(),
+                        DateStyle::DayFirstNoComma => l.format("%-d %b, %H:%M").to_string(),
+                        DateStyle::DayFirst => l.format("%-d %b, %-I:%M %P").to_string(),
+                    };
+                    let (cr, _) = ui.allocate_exact_size(Vec2::new(cw, 18.0), Sense::hover());
+                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.modified", &[("fmt", &fmt)]), f_reg(11.5), MUTED);
+                }
+            }
             if task_now.created_at > 0 {
                 use chrono::{DateTime, Local};
                 if let Some(dt) = DateTime::from_timestamp_millis(task_now.created_at) {
@@ -2510,49 +2541,64 @@ impl Ui {
                         }
                         Popup::Time(id) => {
                             let cur = state.task(id).map(|t| t.time().to_string()).unwrap_or_default();
-                            ui.horizontal(|ui| {
-                                ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
-                                let total_w: f32 = ["09:00", "12:00", "15:00", "18:00"].iter().map(|v| {
-                                    let label = fmt_time(&self.date_fmt, v).replace(":00", "");
-                                    text_width(ui.painter(), &label, f_reg(12.5)) + 16.0
-                                }).sum::<f32>() + 18.0;
-                                let avail = ui.available_width();
-                                let left = ((avail - total_w) / 2.0).max(0.0);
-                                ui.add_space(left);
-                                for v in ["09:00", "12:00", "15:00", "18:00"] {
-                                    let label = fmt_time(&self.date_fmt, v).replace(":00", "");
-                                    let w = text_width(ui.painter(), &label, f_reg(12.5)) + 16.0;
-                                    let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 28.0), Sense::click());
-                                    let hov = fx::tween(ctx, ui.id().with(("tq", v)), resp.hovered(), 0.15, |v| v);
-                                    ui.painter().rect_filled(r.translate(Vec2::new(0.0, -hov)), Rounding::same(9.0), mix(HOVER, hex("#EAE7E0"), hov));
-                                    txt(ui.painter(), r.center() + Vec2::new(0.0, -hov), Align2::CENTER_CENTER, &label, f_reg(12.5), INK);
-                                    if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                                        self.acts.push(Act::SetTime(id.clone(), v.into()));
-                                        close = true;
-                                    }
-                                }
-                            });
-                            ui.add_space(6.0);
-                            egui::ScrollArea::vertical().id_salt("slots").max_height(220.0).show(ui, |ui| {
-                                for m in (0..24 * 60).step_by(15) {
-                                    let v = format!("{:02}:{:02}", m / 60, m % 60);
-                                    let sel = v == cur;
-                                    let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
-                                    let hov = fx::tween(ctx, ui.id().with(("slot", m)), resp.hovered(), 0.15, |v| v);
-                                    if sel {
-                                        ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
-                                        resp.scroll_to_me(Some(egui::Align::Center));
-                                    } else {
-                                        ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
-                                    }
-                                    let pad = 12.0 + 4.0 * hov;
-                                    let ts = fmt_time(&self.date_fmt, &v);
-                                    txt(ui.painter(), Pos2::new(r.left() + pad, r.center().y), Align2::LEFT_CENTER, &ts, if sel { f_semi(13.0) } else { f_reg(13.0) }, if sel { hex("#3F8454") } else { INK });
-                                    if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                                        self.acts.push(Act::SetTime(id.clone(), v));
-                                        close = true;
-                                    }
-                                }
+                            let cur_h: u32 = cur.split(':').next().and_then(|v| v.parse().ok()).unwrap_or(0);
+                            let cur_m: u32 = cur.split(':').nth(1).and_then(|v| v.parse().ok()).unwrap_or(0);
+                            let gap = 8.0;
+                            let col_w = ((ui.available_width() - gap) / 2.0).floor();
+                            ui.horizontal_top(|ui| {
+                                ui.spacing_mut().item_spacing = Vec2::new(gap, 0.0);
+                                ui.vertical(|ui| {
+                                    ui.set_width(col_w);
+                                    ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
+                                    let (hr, _) = ui.allocate_exact_size(Vec2::new(col_w, 20.0), Sense::hover());
+                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.hour"), f_semi(12.5), INK);
+                                    egui::ScrollArea::vertical().id_salt(("time_hour", id)).max_height(220.0).show(ui, |ui| {
+                                        ui.set_width(col_w);
+                                        for h in 0..24 {
+                                            let v = format!("{:02}", h);
+                                            let sel = h == cur_h;
+                                            let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
+                                            let hov = fx::tween(ctx, ui.id().with(("th", h)), resp.hovered(), 0.15, |v| v);
+                                            if sel {
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
+                                            } else {
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
+                                            }
+                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { INK });
+                                            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                                                let new_time = format!("{:02}:{:02}", h, cur_m);
+                                                self.acts.push(Act::SetTime(id.clone(), new_time));
+                                                close = true;
+                                            }
+                                        }
+                                    });
+                                });
+                                ui.vertical(|ui| {
+                                    ui.set_width(col_w);
+                                    ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
+                                    let (hr, _) = ui.allocate_exact_size(Vec2::new(col_w, 20.0), Sense::hover());
+                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.minute"), f_semi(12.5), INK);
+                                    egui::ScrollArea::vertical().id_salt(("time_minute", id)).max_height(220.0).show(ui, |ui| {
+                                        ui.set_width(col_w);
+                                        for m in (0..60).step_by(5) {
+                                            let v = format!("{:02}", m);
+                                            let sel = m == cur_m;
+                                            let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
+                                            let hov = fx::tween(ctx, ui.id().with(("tm", m)), resp.hovered(), 0.15, |v| v);
+                                            if sel {
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
+                                            } else {
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
+                                            }
+                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { INK });
+                                            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                                                let new_time = format!("{:02}:{:02}", cur_h, m);
+                                                self.acts.push(Act::SetTime(id.clone(), new_time));
+                                                close = true;
+                                            }
+                                        }
+                                    });
+                                });
                             });
                             ui.add_space(4.0);
                             if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "dialog.clear_time"), false, false, true) {
