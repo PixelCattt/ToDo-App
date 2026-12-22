@@ -247,29 +247,6 @@ impl State {
                 None => return Err(NormalizeError::NoCategories),
             }
         }
-        for c in &mut self.categories {
-            c.icon = match c.icon.as_str() {
-                "work" | "suitcase" | "💼" => "suitcase",
-                "personal" | "person" | "🏠" => "person",
-                "study" | "books" | "📚" => "books",
-                "home" | "house" | "🏡" => "house",
-                "health" | "💪" => "health",
-                "creative" | "light-bulb" | "🎨" => "light-bulb",
-                "shopping" | "bag" | "🛒" => "bag",
-                "travel" | "paper-plane" | "✈️" | "✈" => "paper-plane",
-                "ideas" | "sparkles" | "💡" => "sparkles",
-                "goals" | "target" | "🎯" => "target",
-                "nature" | "plant" | "🌱" => "plant",
-                "finance" | "💰" => "finance",
-                "mind" | "brain" | "🧘" => "brain",
-                "fun" | "controller" | "🎮" => "controller",
-                "food" | "hamburger" | "🍳" => "hamburger",
-                "favorite" | "heart" | "❤️" | "❤" => "heart",
-                "pet" | "cat" | "🐾" => "pet",
-                "notes" | "📝" => "notes",
-                _ => "notes",
-            }.into();
-        }
         for t in &mut self.tasks {
             if t.status == Status::Missing {
                 t.status = if t.done { Status::Done } else { Status::Todo };

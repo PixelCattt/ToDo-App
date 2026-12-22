@@ -11,32 +11,8 @@ use std::hash::{BuildHasher, Hasher};
 
 pub const ICONS: [&str; 18] = [
     "suitcase", "person", "books", "house", "health", "light-bulb", "bag", "paper-plane",
-    "sparkles", "target", "plant", "finance", "brain", "controller", "hamburger", "heart", "pet", "notes",
+    "sparkles", "target", "plant", "finances", "brain", "controller", "hamburger", "heart", "paw", "paper1",
 ];
-
-pub fn normalize_icon(value: &str) -> &str {
-    match value {
-        "work" | "suitcase" | "💼" => "suitcase",
-        "personal" | "person" | "🏠" => "person",
-        "study" | "books" | "📚" => "books",
-        "home" | "house" | "🏡" => "house",
-        "health" | "💪" => "health",
-        "creative" | "light-bulb" | "🎨" => "light-bulb",
-        "shopping" | "bag" | "🛒" => "bag",
-        "travel" | "paper-plane" | "✈️" | "✈" => "paper-plane",
-        "ideas" | "sparkles" | "💡" => "sparkles",
-        "goals" | "target" | "🎯" => "target",
-        "nature" | "plant" | "🌱" => "plant",
-        "finance" | "💰" => "finance",
-        "mind" | "brain" | "🧘" => "brain",
-        "fun" | "controller" | "🎮" => "controller",
-        "food" | "hamburger" | "🍳" => "hamburger",
-        "favorite" | "heart" | "❤️" | "❤" => "heart",
-        "pet" | "cat" | "🐾" => "pet",
-        "notes" | "📝" => "notes",
-        _ => "notes",
-    }
-}
 
 thread_local! { static COUNTER: Cell<u64> = const { Cell::new(0) }; }
 
@@ -219,11 +195,11 @@ impl State {
         self.tasks.insert(at, d.item);
     }
 
-    pub fn duplicate_task(&mut self, id: &str, now_ms: i64) -> Option<String> {
+    pub fn duplicate_task(&mut self, id: &str, now_ms: i64, locale: &str) -> Option<String> {
         let idx = self.tasks.iter().position(|t| t.id == id)?;
         let mut copy = self.tasks[idx].clone();
         copy.id = uid();
-        copy.title = format!("{} (copy)", copy.title);
+        copy.title = format!("{}{}", copy.title, lang_t(locale, "dialog.copied_suffix"));
         copy.status = Status::Todo;
         copy.done = false;
         copy.done_at = Some(None);
@@ -291,10 +267,10 @@ impl State {
         self.active_cat = id.into();
     }
 
-    pub fn add_cat(&mut self) -> String {
+    pub fn add_cat(&mut self, locale: &str) -> String {
         let c = Category {
             id: uid(),
-            name: "New list".into(),
+            name: lang_t(locale, "category.new").into(),
             icon: ICONS[(self.categories.len() + 4) % ICONS.len()].into(),
             extra: Extra::new(),
         };

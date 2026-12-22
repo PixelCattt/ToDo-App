@@ -114,7 +114,7 @@ impl Shared {
     }
     pub fn toggle_show(&self) {
         let h = self.hwnd();
-        if platform::is_visible(h) && platform::is_foreground(h) {
+        if platform::is_visible(h) {
             platform::hide(h);
         } else {
             platform::show(h);
@@ -128,6 +128,15 @@ impl Shared {
         self.prefs.lock().unwrap().set_pinned(on);
         self.save_prefs();
         platform::set_topmost(self.hwnd(), on);
+    }
+
+    pub fn dark_mode(&self) -> bool {
+        self.prefs.lock().unwrap().dark_mode()
+    }
+
+    pub fn set_dark_mode(&self, on: bool) {
+        self.prefs.lock().unwrap().set_dark_mode(on);
+        self.save_prefs();
     }
 
     pub fn autostart(&self) -> bool {

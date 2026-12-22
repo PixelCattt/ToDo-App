@@ -2,9 +2,9 @@
 //! "restore only if still on a connected screen" rule. Pure arithmetic over work areas, so it can
 //! be tested without a window system.
 
-pub const COLLAPSED_W: i32 = 400; // list only (includes a 10 px shadow gutter each side)
-pub const EXPANDED_W: i32 = 780; // list + detail
-pub const MINI_H: i32 = 78; // header-only "mini" mode
+pub const COLLAPSED_W: i32 = 450; // list only (includes a 10 px shadow gutter each side)
+pub const EXPANDED_W: i32 = 878; // list + detail
+pub const MINI_H: i32 = 90; // header-only "mini" mode
 pub const MARGIN: i32 = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

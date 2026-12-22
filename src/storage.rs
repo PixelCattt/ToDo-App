@@ -221,6 +221,14 @@ impl Prefs {
         self.0.insert("pinned".into(), Value::Bool(on));
     }
 
+    pub fn dark_mode(&self) -> bool {
+        self.truthy("dark_mode")
+    }
+
+    pub fn set_dark_mode(&mut self, on: bool) {
+        self.0.insert("dark_mode".into(), Value::Bool(on));
+    }
+
     /// v2: widgets sit behind other apps by default (the pin opts back into always-on-top).
     /// Returns true when the file needs saving.
     pub fn migrate_v2(&mut self) -> bool {

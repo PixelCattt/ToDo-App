@@ -40,7 +40,7 @@ impl SystemDateFmt {
 
 /// `9:05 AM` from `09:05`. Uses the system's time format, AM/PM designators and
 /// time separator. Malformed input (the time picker never produces any) gives "".
-pub fn fmt_time(fmt: &SystemDateFmt, hhmm: &str) -> String {
+pub fn fmt_time(fmt: &SystemDateFmt, locale: &str, hhmm: &str) -> String {
     if hhmm.is_empty() {
         return String::new();
     }
@@ -54,10 +54,13 @@ pub fn fmt_time(fmt: &SystemDateFmt, hhmm: &str) -> String {
     let sep = if fmt.time_separator.is_empty() { ":" } else { fmt.time_separator };
 
     if use_ampm {
-        let ampm = if h < 12 { fmt.am_designator } else { fmt.pm_designator };
-        let ampm = if ampm.is_empty() {
-            if h < 12 { "AM" } else { "PM" }
-        } else { ampm };
+        let ampm = if fmt.am_designator.is_empty() {
+            if h < 12 { t(locale, "time.am") } else { t(locale, "time.pm") }
+        } else if fmt.pm_designator.is_empty() {
+            if h < 12 { t(locale, "time.am") } else { t(locale, "time.pm") }
+        } else {
+            if h < 12 { fmt.am_designator } else { fmt.pm_designator }
+        };
         let h12 = ((h + 11) % 12) + 1;
         format!("{h12}{sep}{m:02} {ampm}")
     } else {
@@ -198,6 +201,28 @@ impl DateStyle {
 }
 
 /// Format a date using the system's date style and localized month/weekday names.
+/// Compact date for the to-do list: `Fri, Dec. 18 (Tomorrow)` / `Fri, 18 Dec. (Tomorrow)`.
+/// Short weekday, abbreviated month with a period ("May" has none), year only when it differs
+/// from today's, and a Today/Tomorrow/Yesterday suffix when it applies.
+pub fn fmt_date_short(fmt: &SystemDateFmt, _translation_locale: &str, iso: &str, today: Date) -> String {
+    let Some(d) = Date::parse_iso(iso) else { return String::new() };
+    let i = d.m as usize - 1;
+    let abbr = fmt.abbreviated_month_names[i];
+    let wd = fmt.abbreviated_weekday_names[d.weekday() as usize];
+    let show_year = d.y != today.y;
+    // Only add a dot to abbreviated month names when no year follows (Dec 18, 2027 vs Dec. 18)
+    let month = if show_year || abbr == fmt.month_names[i] || abbr.ends_with('.') {
+        abbr.to_string()
+    } else {
+        format!("{abbr}.")
+    };
+    let mut out = if fmt.date_is_month_first { format!("{}, {} {}", wd, month, d.d) } else { format!("{}, {} {}", wd, d.d, month) };
+    if show_year {
+        out.push_str(&format!(", {}", d.y));
+    }
+    out
+}
+
 /// Same format as fmt_date: weekday, ordinal day, month name, optional year,
 /// optional (Today)/(Tomorrow)/(Yesterday) wrapper.
 pub fn fmt_date_style(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, today: Date, _style: DateStyle) -> String {
@@ -228,4 +253,25 @@ pub fn fmt_date_style(fmt: &SystemDateFmt, translation_locale: &str, iso: &str, 
     }
 
     out
+}
+
+#[cfg(test)]
+mod short_date_tests {
+    use super::*;
+
+    #[test]
+    fn weekday_abbreviated_month_and_relative_suffix() {
+        let f = SystemDateFmt::english();
+        let today = Date::parse_iso("2026-12-22").unwrap(); // Tuesday
+        let mf = SystemDateFmt { date_is_month_first: true, ..f.clone() };
+        assert_eq!(fmt_date_short(&mf, "en-US", "2026-12-26", today), "Sat, Dec. 26");
+        assert_eq!(fmt_date_short(&mf, "en-US", "2026-05-05", today), "Tue, May 5");
+        assert_eq!(fmt_date_short(&mf, "en-US", "2027-01-05", today), "Tue, Jan. 5, 2027");
+        let df = SystemDateFmt { date_is_month_first: false, ..f };
+        assert_eq!(fmt_date_short(&df, "en-US", "2026-12-26", today), "Sat, 26 Dec.");
+        for (iso, key) in [("2026-12-22", "date.today"), ("2026-12-23", "date.tomorrow"), ("2026-12-21", "date.yesterday")] {
+            let s = fmt_date_short(&mf, "en-US", iso, today);
+            assert!(s.ends_with(&format!(" ({})", tr("en-US", key, &[]))), "{s}");
+        }
+    }
 }

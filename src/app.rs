@@ -19,31 +19,81 @@ use todo_app::civil::Date;
 use todo_app::format::*;
 use todo_app::geometry::{Side, COLLAPSED_W, EXPANDED_W};
 use todo_app::model::*;
-use todo_app::ops::{normalize_icon, Deleted, DeletedCategory, ICONS};
+use todo_app::ops::{Deleted, DeletedCategory, ICONS};
 use todo_app::scenes::SCENES;
 use todo_app::sort::{sort_active, sort_done};
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 // ------------------------------------------------------------------ palette
-const BG: Color32 = Color32::from_rgb(0xFB, 0xFA, 0xF7);
-const PANEL: Color32 = Color32::WHITE;
-const LINE: Color32 = Color32::from_rgb(0xEE, 0xEB, 0xE4);
-const LINE_SOFT: Color32 = Color32::from_rgb(0xF3, 0xF1, 0xEC);
-const HOVER: Color32 = Color32::from_rgb(0xF4, 0xF2, 0xED);
-const INK: Color32 = Color32::from_rgb(0x37, 0x35, 0x2F);
-const INK2: Color32 = Color32::from_rgb(0x5F, 0x5E, 0x5A);
-const MUTED: Color32 = Color32::from_rgb(0xA0, 0x9E, 0x98);
-const GREEN: Color32 = Color32::from_rgb(0x5D, 0xA2, 0x71);
-const GREEN_SOFT: Color32 = Color32::from_rgb(0xE6, 0xF2, 0xE8);
-const SEL: Color32 = Color32::from_rgb(0xEA, 0xF1, 0xFC);
-const ACCENT: Color32 = Color32::from_rgb(0x3E, 0x7B, 0xD6);
-const PINK: Color32 = Color32::from_rgb(0xD4, 0x57, 0x7A);
-const PINK_SOFT: Color32 = Color32::from_rgb(0xFC, 0xE8, 0xEE);
-const AMBER: Color32 = Color32::from_rgb(0xC2, 0x7C, 0x1E);
-const AMBER_SOFT: Color32 = Color32::from_rgb(0xFB, 0xF0, 0xDC);
-const BLUE_SOFT: Color32 = Color32::from_rgb(0xE7, 0xF0, 0xFC);
-const TRACK: Color32 = Color32::from_rgb(0xEF, 0xED, 0xE8);
+struct Palette {
+    bg: Color32,
+    panel: Color32,
+    line: Color32,
+    line_soft: Color32,
+    hover: Color32,
+    ink: Color32,
+    ink2: Color32,
+    muted: Color32,
+    green: Color32,
+    green_soft: Color32,
+    sel: Color32,
+    accent: Color32,
+    pink: Color32,
+    pink_soft: Color32,
+    amber: Color32,
+    amber_soft: Color32,
+    blue_soft: Color32,
+    track: Color32,
+}
+
+impl Palette {
+    fn light() -> Self {
+        Self {
+            bg: Color32::from_rgb(0xFB, 0xFA, 0xF7),
+            panel: Color32::WHITE,
+            line: Color32::from_rgb(0xEE, 0xEB, 0xE4),
+            line_soft: Color32::from_rgb(0xF3, 0xF1, 0xEC),
+            hover: Color32::from_rgb(0xF4, 0xF2, 0xED),
+            ink: Color32::from_rgb(0x37, 0x35, 0x2F),
+            ink2: Color32::from_rgb(0x5F, 0x5E, 0x5A),
+            muted: Color32::from_rgb(0xA0, 0x9E, 0x98),
+            green: Color32::from_rgb(0x5D, 0xA2, 0x71),
+            green_soft: Color32::from_rgb(0xE6, 0xF2, 0xE8),
+            sel: Color32::from_rgb(0xEA, 0xF1, 0xFC),
+            accent: Color32::from_rgb(0x3E, 0x7B, 0xD6),
+            pink: Color32::from_rgb(0xD4, 0x57, 0x7A),
+            pink_soft: Color32::from_rgb(0xFC, 0xE8, 0xEE),
+            amber: Color32::from_rgb(0xC2, 0x7C, 0x1E),
+            amber_soft: Color32::from_rgb(0xFB, 0xF0, 0xDC),
+            blue_soft: Color32::from_rgb(0xE7, 0xF0, 0xFC),
+            track: Color32::from_rgb(0xEF, 0xED, 0xE8),
+        }
+    }
+
+    fn dark() -> Self {
+        Self {
+            bg: Color32::from_rgb(0x1A, 0x1A, 0x1A),
+            panel: Color32::from_rgb(0x25, 0x25, 0x25),
+            line: Color32::from_rgb(0x33, 0x33, 0x33),
+            line_soft: Color32::from_rgb(0x2A, 0x2A, 0x2A),
+            hover: Color32::from_rgb(0x2E, 0x2E, 0x2E),
+            ink: Color32::from_rgb(0xE8, 0xE8, 0xE8),
+            ink2: Color32::from_rgb(0xB0, 0xB0, 0xB0),
+            muted: Color32::from_rgb(0x70, 0x70, 0x70),
+            green: Color32::from_rgb(0x5D, 0xA2, 0x71),
+            green_soft: Color32::from_rgb(0x1E, 0x2E, 0x24),
+            sel: Color32::from_rgb(0x2A, 0x3A, 0x4C),
+            accent: Color32::from_rgb(0x4E, 0x8B, 0xE6),
+            pink: Color32::from_rgb(0xD4, 0x57, 0x7A),
+            pink_soft: Color32::from_rgb(0x3E, 0x2A, 0x30),
+            amber: Color32::from_rgb(0xC2, 0x7C, 0x1E),
+            amber_soft: Color32::from_rgb(0x3E, 0x2E, 0x1A),
+            blue_soft: Color32::from_rgb(0x1E, 0x2E, 0x3E),
+            track: Color32::from_rgb(0x2A, 0x2A, 0x2A),
+        }
+    }
+}
 
 fn rgb(c: [u8; 3]) -> Color32 {
     Color32::from_rgb(c[0], c[1], c[2])
@@ -52,20 +102,20 @@ fn hex(s: &str) -> Color32 {
     let v = u32::from_str_radix(&s[1..], 16).unwrap_or(0);
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
 }
-fn status_colors(s: Status) -> (Color32, Color32, Color32) {
+fn status_colors(pal: &Palette, s: Status) -> (Color32, Color32, Color32) {
     // (background, text, dot)
     match s {
-        Status::Progress => (hex("#E5EEFB"), hex("#2F6BC0"), hex("#3E7BD6")),
-        Status::Done => (hex("#E4F1E7"), hex("#3F8454"), hex("#5DA271")),
-        _ => (hex("#F0EEEA"), hex("#6F6D67"), hex("#B3B0A8")),
+        Status::Progress => (pal.blue_soft, pal.accent, pal.accent),
+        Status::Done => (pal.green_soft, pal.green, pal.green),
+        _ => (pal.track, pal.muted, pal.muted),
     }
 }
-fn prio_colors(p: Priority) -> (Color32, Color32) {
+fn prio_colors(pal: &Palette, p: Priority) -> (Color32, Color32) {
     match p {
-        Priority::High => (PINK_SOFT, PINK),
-        Priority::Medium => (AMBER_SOFT, AMBER),
-        Priority::Low => (BLUE_SOFT, ACCENT),
-        Priority::None => (HOVER, MUTED),
+        Priority::High => (pal.pink_soft, pal.pink),
+        Priority::Medium => (pal.amber_soft, pal.amber),
+        Priority::Low => (pal.blue_soft, pal.accent),
+        Priority::None => (pal.hover, pal.muted),
     }
 }
 
@@ -196,16 +246,19 @@ fn tray_icon_image() -> Option<tray_icon::Icon> {
 include!(concat!(env!("GEN_DIR"), "/icons_generated.rs"));
 
 /// A cached texture for an SVG at a pixel size (crisp at any display scale).
-fn svg_texture(ctx: &egui::Context, key: &str, svg: &[u8], px: u32) -> Option<egui::TextureHandle> {
-    let full = format!("svg:{key}:{px}");
+/// `opts` controls texture filtering: `NEAREST` for crisp straight icons,
+/// `self.palette.lineAR` for smoothly rotated icons like the pin.
+fn svg_texture(ctx: &egui::Context, key: &str, svg: &[u8], px: u32, opts: egui::TextureOptions) -> Option<egui::TextureHandle> {
+    let linear = matches!(opts.minification, egui::TextureFilter::Linear);
+    let suffix = if linear { ":linear" } else { ":nearest" };
+    let full = format!("svg:{key}:{px}{suffix}");
     let id = egui::Id::new(&full);
     if let Some(t) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
         return Some(t);
     }
     let (w, h, rgba) = svg_rgba(svg, px)?;
     let img = egui::ColorImage::from_rgba_premultiplied([w as usize, h as usize], &rgba);
-    // Nearest sampling keeps anti-aliased edges from blending into a pale halo.
-    let tex = ctx.load_texture(&full, img, egui::TextureOptions::NEAREST);
+    let tex = ctx.load_texture(&full, img, opts);
     ctx.data_mut(|d| d.insert_temp(id, tex.clone()));
     Some(tex)
 }
@@ -215,20 +268,16 @@ fn px_for(ctx: &egui::Context, pts: f32) -> u32 {
 }
 
 /// Paint a named icon, optionally scaled / rotated / faded.
-fn icon_at(p: &egui::Painter, ctx: &egui::Context, name: &str, center: Pos2, size: f32, scale: f32, angle: f32, alpha: f32) {
-    if let Some(tex) = svg_texture(ctx, name, icon_svg(name), px_for(ctx, size)) {
+/// `raster_px` overrides the texture rasterization size (0 = use `size`).
+/// Use this to rasterize at 2× for crisp icons that also rotate smoothly under self.palette.lineAR sampling.
+fn icon_at(p: &egui::Painter, ctx: &egui::Context, name: &str, center: Pos2, size: f32, raster_px: u32, scale: f32, angle: f32, alpha: f32, opts: egui::TextureOptions) {
+    let px = if raster_px > 0 { raster_px } else { px_for(ctx, size) };
+    if let Some(tex) = svg_texture(ctx, name, icons_svg(name), px, opts) {
         fx::paint_tex(p, tex.id(), center, Vec2::splat(size), scale, angle, fade(Color32::WHITE, alpha));
     }
 }
 
-/// A white glyph SVG tinted to `col`.
-fn glyph_at(p: &egui::Painter, ctx: &egui::Context, key: &str, svg: &str, center: Pos2, size: f32, scale: f32, angle: f32, col: Color32) {
-    if let Some(tex) = svg_texture(ctx, key, svg.as_bytes(), px_for(ctx, size)) {
-        fx::paint_tex(p, tex.id(), center, Vec2::splat(size), scale, angle, col);
-    }
-}
-
-// ------------------------------------------------------------------ drawing primitives
+/// ------------------------------------------------------------------ drawing primitives
 fn txt(p: &egui::Painter, pos: Pos2, anchor: Align2, s: &str, font: FontId, col: Color32) -> Rect {
     p.text(pos, anchor, s, font, col)
 }
@@ -354,17 +403,6 @@ fn draw_chevron(p: &egui::Painter, c: Pos2, size: f32, angle: f32, width: f32, c
     polyline(p, &[at(9.0, 6.0), at(15.0, 12.0), at(9.0, 18.0)], width, col);
 }
 
-fn draw_note(p: &egui::Painter, c: Pos2, size: f32, col: Color32) {
-    // "M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"
-    let k = size / 24.0;
-    let at = |x: f32, y: f32| c + Vec2::new((x - 12.0) * k, (y - 12.0) * k);
-    let st = Stroke::new(2.0 * k, col);
-    p.add(Shape::closed_line(vec![at(6.0, 3.0), at(15.0, 3.0), at(19.0, 7.0), at(19.0, 21.0), at(6.0, 21.0)], st));
-    p.add(Shape::line(vec![at(14.0, 3.0), at(14.0, 8.0), at(19.0, 8.0)], st));
-    p.line_segment([at(9.0, 13.0), at(16.0, 13.0)], st);
-    p.line_segment([at(9.0, 17.0), at(14.0, 17.0)], st);
-}
-
 fn draw_subtick(p: &egui::Painter, c: Pos2, size: f32, col: Color32) {
     let k = size / 24.0;
     let at = |x: f32, y: f32| c + Vec2::new((x - 12.0) * k, (y - 12.0) * k);
@@ -373,7 +411,18 @@ fn draw_subtick(p: &egui::Painter, c: Pos2, size: f32, col: Color32) {
 
 fn dashed_round_rect(p: &egui::Painter, r: Rect, radius: f32, col: Color32) {
     let pts = fx::rounded_rect_path(r, radius);
-    p.extend(Shape::dashed_line(&pts, Stroke::new(1.0_f32, col), 3.0, 3.0));
+    let n = pts.len();
+    // Draw each corner arc as a separate dashed line so dashes don't merge across corners
+    for corner in 0..4 {
+        let start = corner * 7;
+        let end = start + 7;
+        p.extend(Shape::dashed_line(&pts[start..end], Stroke::new(1.0_f32, col), 3.0, 3.0));
+    }
+    // Draw each straight side as a separate dashed line
+    let straight_pairs = [(6, 7), (13, 14), (20, 21), (27, 28)];
+    for (i, j) in straight_pairs {
+        p.extend(Shape::dashed_line(&[pts[i], pts[j % n]], Stroke::new(1.0_f32, col), 3.0, 3.0));
+    }
 }
 
 fn soft_shadow(p: &egui::Painter, r: Rect, radius: f32, strength: f32, spread: f32) {
@@ -440,6 +489,7 @@ enum Act {
     Mini,
     Pin,
     Hide,
+    ToggleDarkMode,
     Quit,
     AutoStart,
     OpenData,
@@ -482,6 +532,7 @@ struct Ui {
     drop_hint: Option<(String, bool)>,
     acts: Vec<Act>,
     clock: Clock,
+    palette: Palette,
     date_style: DateStyle,
     locale: String,
     language: String,
@@ -526,7 +577,6 @@ pub struct App {
     sh: Arc<Shared>,
     state: Option<State>,
     u: Ui,
-    tray_pin: Option<CheckMenuItem>,
     _tray: Option<TrayIcon>,
     _hotkeys: Option<GlobalHotKeyManager>,
 }
@@ -534,12 +584,14 @@ pub struct App {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, sh: Arc<Shared>, state: Option<State>, locale: &str, date_fmt: todo_app::format::SystemDateFmt) -> App {
         load_fonts(&cc.egui_ctx);
+        let dark = sh.dark_mode();
         let mut style = (*cc.egui_ctx.style()).clone();
-        style.visuals = egui::Visuals::light();
-        style.visuals.override_text_color = Some(INK);
+        let pal = if dark { Palette::dark() } else { Palette::light() };
+        style.visuals = if dark { egui::Visuals::dark() } else { egui::Visuals::light() };
+        style.visuals.override_text_color = Some(pal.ink);
         style.visuals.widgets.noninteractive.bg_stroke = Stroke::NONE;
-        style.visuals.selection.bg_fill = hex("#D6E6FB");
-        style.visuals.selection.stroke = Stroke::new(1.0_f32, INK);
+        style.visuals.selection.bg_fill = pal.sel;
+        style.visuals.selection.stroke = Stroke::new(1.0_f32, pal.ink);
         style.visuals.window_rounding = Rounding::same(12.0);
         style.spacing.item_spacing = Vec2::new(6.0, 6.0);
         style.text_styles.insert(egui::TextStyle::Body, f_reg(13.5));
@@ -552,36 +604,29 @@ impl App {
         cc.egui_ctx.set_style(style);
 
         let ctx = cc.egui_ctx.clone();
-        let (mut tray, mut tray_pin) = (None, None);
+        let mut tray = None;
         let mut hotkeys = None;
         // The tray and hotkey are Windows features; other systems (used only for development
         // screenshots) skip them because the tray needs a GTK main loop there.
         if cfg!(windows) {
             let menu = Menu::new();
-            let show = MenuItem::new(lang_t(locale, "tray.show"), true, None);
-            let hide = MenuItem::new(lang_t(locale, "tray.hide"), true, None);
+            let show = MenuItem::new(lang_t(locale, "tray.show_hide"), true, None);
             let auto = CheckMenuItem::new(lang_t(locale, "tray.autostart"), true, sh.autostart(), None);
-            let pin = CheckMenuItem::new(lang_t(locale, "tray.always_on_top"), true, sh.pinned(), None);
             let reset = MenuItem::new(lang_t(locale, "tray.reset_position"), true, None);
             let quit = MenuItem::new(lang_t(locale, "tray.quit"), true, None);
-            let _ = menu.append_items(&[&show, &hide, &PredefinedMenuItem::separator(), &auto, &pin, &reset, &PredefinedMenuItem::separator(), &quit]);
-            let (show_id, hide_id, auto_id, pin_id, reset_id, quit_id) = (show.id().clone(), hide.id().clone(), auto.id().clone(), pin.id().clone(), reset.id().clone(), quit.id().clone());
+            let _ = menu.append_items(&[&show, &reset, &PredefinedMenuItem::separator(), &auto, &PredefinedMenuItem::separator(), &quit]);
+            let (show_id, auto_id, reset_id, quit_id) = (show.id().clone(), auto.id().clone(), reset.id().clone(), quit.id().clone());
             if let Some(icon) = tray_icon_image() {
                 tray = TrayIconBuilder::new().with_tooltip(lang_t(locale, "app.title")).with_icon(icon).with_menu(Box::new(menu)).with_menu_on_left_click(false).build().ok();
             }
-            tray_pin.replace(pin);
 
             let s = sh.clone();
             let c = ctx.clone();
             MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
                 if e.id == show_id {
-                    s.show();
-                } else if e.id == hide_id {
-                    s.hide();
+                    s.toggle_show();
                 } else if e.id == auto_id {
                     s.set_autostart(!s.autostart());
-                } else if e.id == pin_id {
-                    s.set_pinned(!s.pinned());
                 } else if e.id == reset_id {
                     s.reset_position();
                 } else if e.id == quit_id {
@@ -592,7 +637,7 @@ impl App {
             let s = sh.clone();
             TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
                 if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                    s.toggle_show();
+                    s.show();
                 }
             }));
 
@@ -637,6 +682,7 @@ impl App {
                 drop_hint: None,
                 acts: vec![],
                 clock,
+                palette: if dark { Palette::dark() } else { Palette::light() },
                 date_style: DateStyle::from_pattern(&date_fmt.short_date_format),
                 locale: locale.to_string(),
                 language: locale.to_string(),
@@ -666,7 +712,6 @@ impl App {
                 sub_seen: HashMap::new(),
                 rng: seed,
             },
-            tray_pin,
             _tray: tray,
             _hotkeys: hotkeys,
         }
@@ -693,11 +738,6 @@ impl eframe::App for App {
             self.u.apply_bounds(ctx, &self.sh);
         }
         self.u.track_drag(ctx, &self.sh);
-        if let Some(p) = &self.tray_pin {
-            if p.is_checked() != self.sh.pinned() {
-                p.set_checked(self.sh.pinned());
-            }
-        }
         // the detail panel fades out before the window shrinks back
         if self.u.open_id.is_none() && !self.u.detail_t.0 && self.u.detail_alpha_id.is_some() && t - self.u.detail_t.1 > 0.3 {
             self.u.detail_alpha_id = None;
@@ -790,7 +830,7 @@ impl Ui {
 
     fn celebrate(&mut self, t: f64) {
         let idx = scene_index(local_day(self.clock.now_ms, self.clock.tz_offset_min), self.scene_offset);
-        let marks = [SCENES[idx].mark, "mark-heart", "mark-flower"];
+        let marks = [SCENES[idx].mark, "heart", "flower"];
         for i in 0..5 {
             let x = 60.0 + self.rand() * 240.0;
             let size = 12.0 + self.rand() * 8.0;
@@ -838,6 +878,12 @@ impl Ui {
                     sh.set_pinned(on);
                     self.toast(t, if on { lang_t(&self.locale, "tray.pinned_tooltip") } else { lang_t(&self.locale, "tray.unpinned_tooltip") }, None);
                     continue;
+                }
+                Act::ToggleDarkMode => {
+                    let on = !sh.dark_mode();
+                    sh.set_dark_mode(on);
+                    self.palette = if on { Palette::dark() } else { Palette::light() };
+                    self.toast(t, if on { lang_t(&self.locale, "settings.dark_mode_on") } else { lang_t(&self.locale, "settings.dark_mode_off") }, None);
                 }
                 Act::Hide => {
                     sh.hide();
@@ -899,7 +945,7 @@ impl Ui {
                     }
                 }
                 Act::Duplicate(id) => {
-                    if let Some(new_id) = s.duplicate_task(&id, now) {
+                    if let Some(new_id) = s.duplicate_task(&id, now, &self.locale) {
                         self.open_detail(ctx, sh, &new_id, t);
                         self.toast(t, lang_t(&self.locale, "notification.duplicated"), None);
                     }
@@ -922,7 +968,8 @@ impl Ui {
                     }
                 }
                 Act::AddCat => {
-                    let id = s.add_cat();
+                    let id = s.add_cat(&self.locale);
+                    self.close_detail(t);
                     self.rename = Some((id, lang_t(&self.locale, "category.new").into()));
                     self.reset_epoch(t);
                 }
@@ -993,29 +1040,30 @@ impl Ui {
             (l.expanded, l.side)
         };
         let card_w = if expanded { (EXPANDED_W - 22) as f32 } else { (COLLAPSED_W - 20) as f32 };
-        let card_h = if self.mini { 56.0 } else { full.height() - 20.0 };
-        let x = if expanded && side == Side::Left { full.right() - 10.0 - card_w } else { full.left() + 10.0 };
+        // mini: 54px header + 1px border each side + 6px extra so the space under the icon is 15px like the other sides
+        let card_h = if self.mini { 62.0 } else { full.height() - 16.0 };
+        let x = if expanded && side == Side::Left { full.right() - 8.0 - card_w } else { full.left() + 8.0 };
         // cardIn: fade and rise on start-up
         let enter = ease(((t - self.t_start) / 0.45) as f32);
-        let card = Rect::from_min_size(Pos2::new(x, full.top() + 10.0 + (1.0 - enter) * 8.0), Vec2::new(card_w, card_h));
+        let card = Rect::from_min_size(Pos2::new(x, full.top() + 8.0 + (1.0 - enter) * 8.0), Vec2::new(card_w, card_h));
         let mut p = ui.painter().clone();
         p.set_opacity(enter);
         soft_shadow(&p, card, 18.0, 0.16, 14.0);
-        p.rect_filled(card, Rounding::same(18.0), BG);
+        p.rect_filled(card, Rounding::same(18.0), self.palette.bg);
         p.rect_stroke(card, Rounding::same(18.0), Stroke::new(1.0_f32, Color32::from_black_alpha(15)));
 
         let inner = card.shrink(1.0);
         let hdr = Rect::from_min_size(inner.min, Vec2::new(inner.width(), 54.0));
-        let tabs_rect = Rect::from_min_size(Pos2::new(inner.left(), hdr.bottom()), Vec2::new(inner.width(), 50.0));
+        let tabs_rect = Rect::from_min_size(Pos2::new(inner.left(), hdr.bottom()), Vec2::new(inner.width(), 53.0));
         let panes_top = tabs_rect.bottom();
         let panes_h = (inner.bottom() - panes_top).max(0.0);
-        let list_w = 378.0;
+        let list_w = (COLLAPSED_W - 22) as f32;
         let list_x = if expanded && side == Side::Left { inner.right() - list_w } else { inner.left() };
         let list_col = Rect::from_min_size(Pos2::new(list_x, panes_top), Vec2::new(list_w, panes_h));
         let detail_col = if side == Side::Left {
-            Rect::from_min_max(Pos2::new(inner.left(), panes_top), Pos2::new(list_x, inner.bottom()))
+            Rect::from_min_max(Pos2::new(inner.left(), panes_top), Pos2::new(list_x - 1.0, inner.bottom()))
         } else {
-            Rect::from_min_max(Pos2::new(list_x + list_w, panes_top), inner.right_bottom())
+            Rect::from_min_max(Pos2::new(list_x + list_w + 1.0, panes_top), inner.right_bottom())
         };
 
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
@@ -1051,9 +1099,9 @@ impl Ui {
             }
             None if !self.mini => {
                 let c = Pos2::new(list_col.center().x, list_col.top() + 80.0);
-                icon_at(&p, ctx, "paper", c, 36.0, 1.0, 0.0, 1.0);
-                txt(&p, c + Vec2::new(0.0, 40.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.couldnt_open"), f_reg(14.0), INK);
-                txt(&p, c + Vec2::new(0.0, 62.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.safe_restart"), f_reg(12.5), MUTED);
+                icon_at(&p, ctx, "paper1", c, 36.0, 0, 1.0, 0.0, 1.0, egui::TextureOptions::NEAREST);
+                txt(&p, c + Vec2::new(0.0, 40.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.couldnt_open"), f_reg(14.0), self.palette.ink);
+                txt(&p, c + Vec2::new(0.0, 62.0), Align2::CENTER_CENTER, lang_t(&self.locale, "error.safe_restart"), f_reg(12.5), self.palette.muted);
             }
             None => {}
         }
@@ -1071,32 +1119,33 @@ impl Ui {
             self.acts.push(Act::Mini);
         }
         // sprout logo
-        let logo = Rect::from_center_size(Pos2::new(hdr.left() + 18.0 + 11.0, cy), Vec2::splat(22.0));
-        if let Some(tex) = svg_texture(ctx, "logo", art::LOGO_SVG.as_bytes(), px_for(ctx, 22.0)) {
-            fx::paint_tex_pivot(p, tex.id(), logo, logo.min + Vec2::new(11.0, 19.8), 0.0, Vec2::ZERO, Vec2::splat(1.0), Color32::WHITE);
+        let logo = Rect::from_center_size(Pos2::new(hdr.left() + 30.0, cy + 3.0), Vec2::splat(32.0));
+        if let Some(tex) = svg_texture(ctx, "app", icons_svg("app"), px_for(ctx, 32.0), egui::TextureOptions::NEAREST) {
+            fx::paint_tex_pivot(p, tex.id(), logo, logo.min + Vec2::new(16.0, 28.8), 0.0, Vec2::ZERO, Vec2::splat(1.0), Color32::WHITE);
         }
-        let brand = txt(p, Pos2::new(logo.right() + 8.0, cy), Align2::LEFT_CENTER, "ToDo-App", f_semi(16.0), INK);
+        let brand = txt(p, Pos2::new(logo.right() + 8.0, cy + 3.0), Align2::LEFT_CENTER, lang_t(&self.locale, "app.title"), f_semi(16.0), self.palette.ink);
         if self.mini {
             if let Some(n) = open_left {
                 let s = if n > 0 { lang_tr(&self.locale, "header.left", &[("n", &n.to_string())]) } else { lang_t(&self.locale, "header.all_done").to_string() };
-                txt(p, Pos2::new(brand.right() + 8.0, cy), Align2::LEFT_CENTER, &s, f_semi(12.0), MUTED);
+                txt(p, Pos2::new(brand.right() + 8.0, cy + 4.0), Align2::LEFT_CENTER, &s, f_semi(12.0), self.palette.muted);
             }
         }
-        // buttons, right to left: close, collapse, pin, settings
+        // buttons, right to left: close, collapse, pin, dark mode, settings
         let pinned = sh.pinned();
-        let mut x = hdr.right() - 10.0 - 30.0;
-        for kind in 0..4 {
-            let r = Rect::from_min_size(Pos2::new(x, cy - 15.0), Vec2::splat(30.0));
+        let dark = sh.dark_mode();
+        let mut x = hdr.right() - 14.0 - 32.0;
+        for kind in 0..5 {
+            let r = Rect::from_min_size(Pos2::new(x, cy - 13.0), Vec2::splat(32.0));
             let id = ui.id().with(("hbtn", kind));
             let resp = ui.interact(r, id, Sense::click());
             let hov = fx::tween(ctx, id.with("h"), resp.hovered(), 0.15, |v| v);
             let down = pressed_in(ctx, r) && resp.hovered();
             let press = fx::tween(ctx, id.with("p"), down, 0.15, spring);
             if hov > 0.0 {
-                p.rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
+                p.rect_filled(r, Rounding::same(8.0), fade(self.palette.hover, hov));
             }
             let on = kind == 2 && pinned;
-            let col = if on { PINK } else { mix(INK2, INK, hov) };
+            let col = mix(self.palette.ink2, self.palette.ink, hov);
             let c = r.center();
             let s = 1.0 - 0.1 * press;
             match kind {
@@ -1104,15 +1153,30 @@ impl Ui {
                 1 => polyline(p, &[c + Vec2::new(-4.67 * s, 0.0), c + Vec2::new(4.67 * s, 0.0)], 1.35, col),
                 2 => {
                     let rot = fx::tween(ctx, id.with("r"), on, 0.3, spring);
-                    glyph_at(p, ctx, "pin", art::PIN_SVG, c, 16.0, s, (-45.0f32 * rot).to_radians(), col);
+                    if let Some(tex) = svg_texture(ctx, "pin", icons_svg("pin"), px_for(ctx, 16.0), egui::TextureOptions::LINEAR) {
+                        fx::paint_tex(p, tex.id(), c, Vec2::splat(16.0 * s), 1.0, (-45.0f32 * rot).to_radians(), Color32::WHITE);
+                    }
+                }
+                3 => {
+                    let icon_name = if dark { "sun" } else { "moon2" };
+                    if let Some(tex) = svg_texture(ctx, icon_name, icons_svg(icon_name), px_for(ctx, 16.0), egui::TextureOptions::NEAREST) {
+                        fx::paint_tex(p, tex.id(), c, Vec2::splat(16.0 * s), 1.0, 0.0, Color32::WHITE);
+                    }
                 }
                 _ => draw_dots3(p, c, 16.0 * s, col),
             }
             if resp.clicked() {
                 match kind {
-                    0 => self.acts.push(Act::Hide),
+                    0 => {
+                        if ctx.input(|i| i.modifiers.shift) {
+                            self.acts.push(Act::Quit);
+                        } else {
+                            self.acts.push(Act::Hide);
+                        }
+                    }
                     1 => self.acts.push(Act::Mini),
                     2 => self.acts.push(Act::Pin),
+                    3 => self.acts.push(Act::ToggleDarkMode),
                     _ => {
                         self.popup = Some((Popup::Settings, r.left_bottom() + Vec2::new(0.0, 4.0)));
                         self.popup_t0 = t;
@@ -1123,6 +1187,7 @@ impl Ui {
                 0 => lang_t(&self.locale, "window.hide_hotkey"),
                 1 => if self.mini { lang_t(&self.locale, "window.expand") } else { lang_t(&self.locale, "window.collapse") },
                 2 => if pinned { lang_t(&self.locale, "window.unpin_tooltip") } else { lang_t(&self.locale, "window.pin_tooltip") },
+                3 => if dark { lang_t(&self.locale, "settings.dark_mode_off") } else { lang_t(&self.locale, "settings.dark_mode_on") },
                 _ => lang_t(&self.locale, "window.settings"),
             };
             resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -1147,14 +1212,14 @@ impl Ui {
             })
             .collect();
         let add_w = 32.0;
-        let total = 14.0 + widths.iter().map(|w| w + 8.0).sum::<f32>() + add_w + 14.0;
+        let total = 14.0 + widths.iter().map(|w| w + 8.0).sum::<f32>() + add_w + 15.0;
 
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::top_down(egui::Align::Min)));
         let mut rects: Vec<(String, Rect)> = vec![];
         egui::ScrollArea::horizontal().id_salt("tabs").scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(&mut child, |ui| {
             let (area, _) = ui.allocate_exact_size(Vec2::new(total.max(rect.width()), rect.height()), Sense::hover());
             let mut x = area.left() + 14.0;
-            let top = area.top() + 2.0;
+            let top = area.top() + 7.0;
             for (i, c) in cats.iter().enumerate() {
                 let w = widths[i];
                 let active = c.id == state.active_cat;
@@ -1188,12 +1253,13 @@ impl Ui {
                 let mut tp = p.clone();
                 tp.multiply_opacity(alpha);
                 let r = Rect::from_center_size(base.center() + Vec2::new(off, 0.0), base.size() * sc);
-                let fill = mix(mix(PANEL, HOVER, hov), GREEN_SOFT, act_t);
+                let fill = mix(mix(self.palette.panel, self.palette.hover, hov), self.palette.green_soft, act_t);
                 tp.rect_filled(r, Rounding::same(12.0), fill);
-                tp.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, mix(LINE, hex("#D2E7D6"), act_t)));
+                let is_dark = self.palette.bg == Palette::dark().bg;
+                tp.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, if is_dark { self.palette.green } else { hex("#D2E7D6") }));
                 let cy = r.center().y;
                 let icon_c = Pos2::new(r.left() + 11.0 + 11.0, cy);
-                icon_at(&tp, ctx, normalize_icon(&c.icon), icon_c, 17.0, (1.0 + 0.18 * emoji_t) * sc, (-8.0f32 * emoji_t).to_radians(), alpha);
+                icon_at(&tp, ctx, &c.icon, icon_c, 17.0, px_for(ctx, 34.0), (1.0 + 0.18 * emoji_t) * sc, (-8.0f32 * emoji_t).to_radians(), alpha, egui::TextureOptions::LINEAR);
                 let nx = r.left() + 11.0 + 22.0 + 7.0;
                 if self.rename.as_ref().is_some_and(|(rid, _)| *rid == c.id) {
                     let (rid, mut name) = self.rename.take().unwrap();
@@ -1212,11 +1278,11 @@ impl Ui {
                         self.rename = Some((rid, name));
                     }
                 } else {
-                    let name_col = mix(INK2, INK, act_t);
+                    let name_col = mix(self.palette.ink2, self.palette.ink, act_t);
                     let nr = txt(&tp, Pos2::new(nx, cy), Align2::LEFT_CENTER, &c.name, name_font(active), name_col);
                     let n = state.open_in(&c.id);
                     if n > 0 {
-                        txt(&tp, Pos2::new(nr.right() + 8.0, cy), Align2::LEFT_CENTER, &n.to_string(), f_reg(11.0), MUTED);
+                        txt(&tp, Pos2::new(nr.right() + 8.0, cy), Align2::LEFT_CENTER, &n.to_string(), f_reg(11.0), self.palette.muted);
                     }
                 }
                 if resp.double_clicked() {
@@ -1241,9 +1307,9 @@ impl Ui {
             let hov = fx::tween(ctx, id.with("h"), resp.hovered(), 0.2, |v| v);
             let press = fx::tween(ctx, id.with("p"), resp.is_pointer_button_down_on() && resp.hovered(), 0.2, spring);
             let r = Rect::from_center_size(add.center(), add.size() * (1.0 - 0.05 * press));
-            p.rect_filled(r, Rounding::same(12.0), mix(PANEL, HOVER, hov));
+            p.rect_filled(r, Rounding::same(12.0), mix(self.palette.panel, self.palette.hover, hov));
             dashed_round_rect(p, r.shrink(0.5), 12.0, hex("#DDD9D0"));
-            draw_plus(p, r.center(), 4.5, 1.4, 0.0, MUTED);
+            draw_plus(p, r.center(), 4.5, 1.4, 0.0, self.palette.muted);
             if resp.on_hover_text(lang_t(&self.locale, "category.new_category")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 self.acts.push(Act::AddCat);
             }
@@ -1260,7 +1326,7 @@ impl Ui {
             if let Some((target, after)) = self.drop_hint.clone() {
                 if let Some((_, r)) = rects.iter().find(|(id, _)| *id == target) {
                     let x = if after { r.right() + 5.0 } else { r.left() - 5.0 };
-                    p.rect_filled(Rect::from_min_max(Pos2::new(x - 1.5, r.top() + 6.0), Pos2::new(x + 1.5, r.bottom() - 6.0)), Rounding::same(3.0), GREEN);
+                    p.rect_filled(Rect::from_min_max(Pos2::new(x - 1.5, r.top() + 6.0), Pos2::new(x + 1.5, r.bottom() - 6.0)), Rounding::same(3.0), self.palette.green);
                 }
             }
             if ctx.input(|i| i.pointer.any_released()) {
@@ -1282,8 +1348,8 @@ impl Ui {
 }
 
 // ------------------------------------------------------------------ drawing: list column
-fn has_meta(t: &Task, today: &str) -> bool {
-    t.priority() != Priority::None || !t.subtasks.is_empty() || !t.notes().is_empty() || !t.desc().is_empty() || (!t.date().is_empty() && t.date() != today)
+fn has_meta(t: &Task, _today: &str) -> bool {
+    t.priority() != Priority::None || !t.subtasks.is_empty() || !t.date().is_empty() || !t.time().is_empty()
 }
 
 impl Ui {
@@ -1319,11 +1385,11 @@ impl Ui {
         egui::ScrollArea::vertical().id_salt(("tasks", state.active_cat.clone())).auto_shrink([false, false]).show(&mut child, |ui| {
             let content_top = ui.cursor().min.y;
             if nothing {
-                self.empty_state(ui, ctx, p, w, "paper", 30.0, &[lang_t(&self.locale, "empty.nothing_here"), lang_t(&self.locale, "empty.add_first_task")], 30.0, t);
+                self.empty_state(ui, ctx, p, w, "plant", 30.0, &[lang_t(&self.locale, "empty.nothing_here"), lang_t(&self.locale, "empty.add_first_task")], 30.0, t);
                 return;
             }
             if rows.is_empty() {
-                self.empty_state(ui, ctx, p, w, "check", 22.0, &["All caught up!"], 18.0, t);
+                self.empty_state(ui, ctx, p, w, "check", 22.0, &[lang_t(&self.locale, "empty.all_caught_up")], 18.0, t);
             }
             for (i, r) in rows.iter().enumerate() {
                 self.task_row(ui, ctx, p, w, &r.task, i, r.ghost, content_top, any_ghost, &today_iso, t);
@@ -1351,18 +1417,18 @@ impl Ui {
     }
 
     fn today_card(&mut self, ctx: &egui::Context, p: &egui::Painter, r: Rect, state: &State, t: f64) {
-        p.rect_filled(r, Rounding::same(14.0), PANEL);
-        p.rect_stroke(r.shrink(0.5), Rounding::same(14.0), Stroke::new(1.0_f32, LINE_SOFT));
+        p.rect_filled(r, Rounding::same(14.0), self.palette.panel);
+        p.rect_stroke(r.shrink(0.5), Rounding::same(14.0), Stroke::new(1.0_f32, self.palette.line_soft));
         let st = state.stats();
         let (greet, _) = greeting(&self.locale, self.clock.hour);
         let h = self.clock.hour;
-        let icon = if h < 12 { "morning" } else if h < 17 { "cloud-and-sun" } else { "evening" };
+        let icon = if h < 12 { "sun" } else if h < 17 { "sun-behind-cloud" } else { "moon1" };
         let ic = Pos2::new(r.left() + 16.0 + 17.0, r.top() + 36.0);
-        icon_at(p, ctx, icon, ic, 28.0, 1.0, 0.0, 1.0);
+        icon_at(p, ctx, icon, ic, 28.0, 0, 1.0, 0.0, 1.0, egui::TextureOptions::NEAREST);
         let tx = r.left() + 16.0 + 34.0 + 12.0;
-        txt(p, Pos2::new(tx, r.top() + 27.0), Align2::LEFT_CENTER, greet, f_semi(18.0), INK);
+        txt(p, Pos2::new(tx, r.top() + 27.0), Align2::LEFT_CENTER, greet, f_semi(18.0), self.palette.ink);
         let sub = if st.total > 0 { lang_tr(&self.locale, "stats.completed", &[("n", &st.done.to_string()), ("total", &st.total.to_string())]) } else { lang_t(&self.locale, "stats.no_tasks").to_string() };
-        txt(p, Pos2::new(tx, r.top() + 49.0), Align2::LEFT_CENTER, &sub, f_reg(12.0), MUTED);
+        txt(p, Pos2::new(tx, r.top() + 49.0), Align2::LEFT_CENTER, &sub, f_reg(12.0), self.palette.muted);
 
         // progress bar: the fill springs to its new width
         let target = st.pct as f32;
@@ -1374,11 +1440,11 @@ impl Ui {
         }
         let shown = self.pct_now(t);
         let bar = Rect::from_min_size(Pos2::new(r.left() + 16.0, r.top() + 75.0 - 4.0), Vec2::new(r.width() - 32.0 - 12.0 - 32.0, 8.0));
-        p.rect_filled(bar, Rounding::same(4.0), TRACK);
+        p.rect_filled(bar, Rounding::same(4.0), self.palette.track);
         let fw = (bar.width() * shown / 100.0).max(0.0);
         if fw > 0.5 {
             let fill = Rect::from_min_size(bar.min, Vec2::new(fw.min(bar.width()), 8.0));
-            gradient_round_rect(p, fill, 4.0, hex("#8CC79A"), GREEN, 1.0, Vec2::new(1.0, 0.0));
+            gradient_round_rect(p, fill, 4.0, hex("#8CC79A"), self.palette.green, 1.0, Vec2::new(1.0, 0.0));
             // shimmer: a soft highlight sweeps across the fill during the first 60 % of each 2.8 s
             let cyc = fx::phase(t, 2.8, 0.0);
             if cyc < 0.6 {
@@ -1399,7 +1465,7 @@ impl Ui {
                 clip.add(Shape::mesh(mesh));
             }
         }
-        txt(p, Pos2::new(r.right() - 16.0, r.top() + 75.0), Align2::RIGHT_CENTER, &format!("{}%", st.pct), f_semi(12.0), INK2);
+        txt(p, Pos2::new(r.right() - 16.0, r.top() + 75.0), Align2::RIGHT_CENTER, &format!("{}%", st.pct), f_semi(12.0), self.palette.ink2);
     }
 
     fn pct_now(&self, t: f64) -> f32 {
@@ -1414,9 +1480,9 @@ impl Ui {
         let e = ease(((t - seen) / 0.5) as f32);
         let mut pp = p.clone();
         pp.set_opacity(e.min(1.0));
-        icon_at(&pp, ctx, icon, Pos2::new(r.center().x, r.top() + pad + icon_size / 2.0 + (1.0 - e) * 8.0), icon_size, 1.0, 0.0, 1.0);
+        icon_at(&pp, ctx, icon, Pos2::new(r.center().x, r.top() + pad + icon_size / 2.0 + (1.0 - e) * 8.0), icon_size, 0, 1.0, 0.0, 1.0, egui::TextureOptions::NEAREST);
         for (i, l) in lines.iter().enumerate() {
-            txt(&pp, Pos2::new(r.center().x, r.top() + pad + icon_size + 12.0 + 10.0 + i as f32 * 19.5), Align2::CENTER_CENTER, l, f_reg(13.0), MUTED);
+            txt(&pp, Pos2::new(r.center().x, r.top() + pad + icon_size + 12.0 + 10.0 + i as f32 * 19.5), Align2::CENTER_CENTER, l, f_reg(13.0), self.palette.muted);
         }
     }
 
@@ -1432,15 +1498,15 @@ impl Ui {
         let resp = ui.interact(r, id, Sense::click());
         let hov = fx::tween(ctx, id.with("h"), resp.hovered(), 0.15, |v| v);
         let r = r.translate(Vec2::new(0.0, (1.0 - e) * 8.0));
-        pp.rect_filled(r, Rounding::same(9.0), fade(HOVER, hov));
-        let col = mix(MUTED, INK2, hov);
+        pp.rect_filled(r, Rounding::same(9.0), fade(self.palette.hover, hov));
+        let col = mix(self.palette.muted, self.palette.ink2, hov);
         let rot = fx::tween(ctx, id.with("o"), open, 0.3, spring);
         draw_chevron(&pp, Pos2::new(r.left() + 8.0 + 7.0, r.center().y), 14.0, rot * std::f32::consts::FRAC_PI_2, 1.3, col);
         let label = txt(&pp, Pos2::new(r.left() + 8.0 + 14.0 + 6.0, r.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "status.done"), f_semi(12.5), col);
         let ns = n.to_string();
         let nw = text_width(&pp, &ns, f_reg(11.0));
         let badge = Rect::from_min_size(Pos2::new(label.right() + 6.0, r.center().y - 9.0), Vec2::new(nw + 14.0, 18.0));
-        pp.rect_filled(badge, Rounding::same(9.0), mix(HOVER, hex("#EAE7E0"), hov));
+        pp.rect_filled(badge, Rounding::same(9.0), mix(self.palette.hover, hex("#EAE7E0"), hov));
         txt(&pp, badge.center(), Align2::CENTER_CENTER, &ns, f_reg(11.0), col);
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
             self.acts.push(Act::ToggleShowDone);
@@ -1492,10 +1558,10 @@ impl Ui {
         let selected = self.open_id.as_deref() == Some(&id_s);
         let hov = fx::tween(ctx, id.with("h"), hovered, 0.18, |v| v);
         if selected {
-            rp.rect_filled(r, Rounding::same(12.0), SEL);
-            rp.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, hex("#D8E5F8")));
+            rp.rect_filled(r, Rounding::same(12.0), self.palette.sel);
+            rp.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, if self.palette.bg == Palette::dark().bg { self.palette.line } else { hex("#D8E5F8") }));
         } else if hov > 0.0 {
-            rp.rect_filled(r, Rounding::same(12.0), fade(HOVER, hov));
+            rp.rect_filled(r, Rounding::same(12.0), fade(self.palette.hover, hov));
         }
 
         let done = task.status == Status::Done;
@@ -1515,8 +1581,12 @@ impl Ui {
             }
         }
         let box_r = Rect::from_center_size(chk_c, Vec2::splat(20.0 * sc));
-        rp.rect_filled(box_r, Rounding::same(6.0 * sc), mix(PANEL, GREEN, done_t));
-        rp.rect_stroke(box_r.shrink(0.8), Rounding::same(6.0 * sc), Stroke::new(1.6_f32, mix(mix(hex("#CFCBC2"), GREEN, chk_h.clamp(0.0, 1.0)), GREEN, done_t)));
+        rp.rect_filled(box_r, Rounding::same(6.0 * sc), mix(self.palette.panel, self.palette.green, done_t));
+        rp.rect_stroke(box_r.shrink(0.8), Rounding::same(6.0 * sc), Stroke::new(1.6_f32, if self.palette.bg == Palette::dark().bg {
+            mix(mix(self.palette.line_soft, self.palette.green, chk_h.clamp(0.0, 1.0)), self.palette.green, done_t)
+        } else {
+            mix(mix(hex("#CFCBC2"), self.palette.green, chk_h.clamp(0.0, 1.0)), self.palette.green, done_t)
+        }));
         draw_tick(&rp, chk_c, 13.0 * sc, tick_t, 1.7 * sc, Color32::WHITE);
         if let Some((t0, seed)) = self.bursts.get(&id_s).copied() {
             let q = ((t - t0) / 0.6) as f32;
@@ -1535,7 +1605,7 @@ impl Ui {
         // ---- right side: status pill (shifts left when the delete button slides in)
         let del_t = fx::tween(ctx, id.with("del"), hovered, 0.2, ease);
         let st = task.status;
-        let (pbg, pfg, pdot) = status_colors(st);
+        let (pbg, pfg, pdot) = status_colors(&self.palette, st);
         let pill_text = st.label(&self.locale);
         let pw = 8.0 + 7.0 + 6.0 + text_width(&rp, pill_text, f_reg(12.0)) + 9.0;
         let pill_right = r.right() - 12.0 - 32.0 * del_t;
@@ -1572,49 +1642,61 @@ impl Ui {
 
         // ---- delete button
         let del_r = Rect::from_min_size(Pos2::new(r.right() - 12.0 - 24.0, cy - 12.0), Vec2::splat(24.0));
-        let del_resp = ui.interact(del_r, id.with("del-hit"), if live && del_t > 0.6 { Sense::click() } else { Sense::hover() });
+        let del_resp = ui.interact(del_r, id.with("del-hit"), if live && del_t > 0.6 { Sense::click() } else { Sense::hover() }).on_hover_cursor(egui::CursorIcon::PointingHand);
         if del_t > 0.01 {
             let dh = fx::tween(ctx, id.with("delh"), del_resp.hovered() && live, 0.15, |v| v);
             let mut dp = rp.clone();
             dp.multiply_opacity(del_t);
-            dp.rect_filled(del_r, Rounding::same(7.0), fade(PINK_SOFT, dh));
-            draw_x(&dp, del_r.center(), 13.0, 1.1, mix(MUTED, PINK, dh));
+            dp.rect_filled(del_r, Rounding::same(7.0), fade(self.palette.pink_soft, dh));
+            draw_x(&dp, del_r.center(), 13.0, 1.1, mix(self.palette.muted, self.palette.ink, dh));
         }
 
         // ---- title and meta
         let tx = r.left() + 12.0 + 20.0 + 12.0;
         let max_w = (pill.left() - 12.0 - tx).max(20.0);
         let title_cy = if meta { r.top() + 21.0 } else { cy };
-        let tcol = mix(INK, MUTED, fx::tween(ctx, id.with("tc"), done, 0.3, |v| v));
+        let tcol = mix(self.palette.ink, self.palette.muted, fx::tween(ctx, id.with("tc"), done, 0.3, |v| v));
         let title = ellipsize(&rp, &task.title, f_reg(14.0), max_w);
         let tr = txt(&rp, Pos2::new(tx, title_cy), Align2::LEFT_CENTER, &title, f_reg(14.0), tcol);
         let strike = fx::tween(ctx, id.with("strike"), done, 0.35, ease);
         if strike > 0.001 {
             let y = title_cy + 1.0;
-            rp.line_segment([Pos2::new(tx, y), Pos2::new(tx + tr.width() * strike, y)], Stroke::new(1.4_f32, MUTED));
+            rp.line_segment([Pos2::new(tx, y), Pos2::new(tx + tr.width() * strike, y)], Stroke::new(1.4_f32, self.palette.muted));
         }
         if meta {
             let my = r.top() + 42.0;
             let mut mx = tx;
             let mp = rp.with_clip_rect(rp.clip_rect().intersect(Rect::from_min_max(Pos2::new(tx, r.top()), Pos2::new(pill.left() - 8.0, r.bottom()))));
+            // priority . subtasks . date . time, each separated by a grayed-out bullet
+            let sep_col = hex("#CFCBC2");
+            let mut first = true;
+            let mut lead = |mx: &mut f32| {
+                if !first {
+                    *mx = txt(&mp, Pos2::new(*mx, my), Align2::LEFT_CENTER, " \u{2022} ", f_reg(11.5), sep_col).right();
+                }
+                first = false;
+            };
             let pr_ = task.priority();
             if pr_ != Priority::None {
+                lead(&mut mx);
                 mp.circle_filled(Pos2::new(mx + 3.5, my), 3.5, rgb(pr_.color()));
-                mx += 7.0 + 4.0;
-                mx = txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, pr_.label(&self.locale), f_reg(11.5), MUTED).right() + 8.0;
+                mx = txt(&mp, Pos2::new(mx + 7.0 + 4.0, my), Align2::LEFT_CENTER, pr_.label(&self.locale), f_reg(11.5), self.palette.muted).right();
             }
             if !task.subtasks.is_empty() {
-                draw_subtick(&mp, Pos2::new(mx + 6.0, my), 12.0, MUTED);
-                let s = format!("{}/{}", task.subtasks.iter().filter(|x| x.done).count(), task.subtasks.len());
-                mx = txt(&mp, Pos2::new(mx + 12.0 + 4.0, my), Align2::LEFT_CENTER, &s, f_reg(11.5), MUTED).right() + 8.0;
+                lead(&mut mx);
+                draw_subtick(&mp, Pos2::new(mx + 6.0, my), 12.0, self.palette.muted);
+                let st_ = format!("{}/{}", task.subtasks.iter().filter(|x| x.done).count(), task.subtasks.len());
+                mx = txt(&mp, Pos2::new(mx + 12.0 + 4.0, my), Align2::LEFT_CENTER, &st_, f_reg(11.5), self.palette.muted).right();
             }
-            if !task.notes().is_empty() || !task.desc().is_empty() {
-                draw_note(&mp, Pos2::new(mx + 6.0, my), 12.0, MUTED);
-                mx += 12.0 + 8.0;
+            if !task.date().is_empty() {
+                lead(&mut mx);
+                let ds = fmt_date_short(&self.date_fmt, &self.locale, task.date(), self.clock.date);
+                mx = txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, &ds, f_reg(11.5), self.palette.muted).right();
             }
-            if !task.date().is_empty() && task.date() != today_iso {
-                let s = fmt_date_style(&self.date_fmt, &self.locale, task.date(), self.clock.date, self.date_style);
-                txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, &s, f_reg(11.5), MUTED);
+            if !task.time().is_empty() {
+                lead(&mut mx);
+                let ts = fmt_time(&self.date_fmt, &self.locale, task.time());
+                txt(&mp, Pos2::new(mx, my), Align2::LEFT_CENTER, &ts, f_reg(11.5), self.palette.muted);
             }
         }
 
@@ -1654,22 +1736,22 @@ impl Ui {
         let id = ui.id().with("add-form");
         let f = fx::tween(ctx, id.with("f"), self.add_focus, 0.2, |v| v);
         let fs = fx::tween(ctx, id.with("fs"), self.add_focus, 0.3, spring);
-        p.rect_filled(r, Rounding::same(12.0), PANEL);
+        p.rect_filled(r, Rounding::same(12.0), self.palette.panel);
         if f > 0.0 {
             p.rect_stroke(r.expand(2.0), Rounding::same(14.0), Stroke::new(4.0_f32, fade(Color32::from_rgba_unmultiplied(93, 162, 113, 26), f)));
         }
-        p.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, mix(LINE, hex("#CFE0CF"), f)));
-        draw_plus(p, Pos2::new(r.left() + 14.0 + 6.0, r.center().y), 5.2, 1.5, std::f32::consts::FRAC_PI_2 * fs, mix(MUTED, GREEN, f));
+        p.rect_stroke(r.shrink(0.5), Rounding::same(12.0), Stroke::new(1.0_f32, mix(self.palette.line, hex("#CFE0CF"), f)));
+        draw_plus(p, Pos2::new(r.left() + 14.0 + 6.0, r.center().y), 5.2, 1.5, std::f32::consts::FRAC_PI_2 * fs, mix(self.palette.muted, self.palette.green, f));
         // ↵ hint, visible while typing
         let hint_w = 22.0;
         let hint = Rect::from_center_size(Pos2::new(r.right() - 14.0 - hint_w / 2.0, r.center().y), Vec2::new(hint_w, 18.0));
         let mut hp = p.clone();
         hp.multiply_opacity(f);
-        hp.rect_stroke(hint, Rounding::same(5.0), Stroke::new(1.0_f32, LINE));
+        hp.rect_stroke(hint, Rounding::same(5.0), Stroke::new(1.0_f32, self.palette.line));
         {
             // the return-key glyph, drawn so it never depends on a font
             let c = hint.center();
-            let st = Stroke::new(1.2_f32, MUTED);
+            let st = Stroke::new(1.2_f32, self.palette.muted);
             hp.add(Shape::line(vec![c + Vec2::new(4.0, -3.5), c + Vec2::new(4.0, 1.5), c + Vec2::new(-3.5, 1.5)], st));
             hp.add(Shape::line(vec![c + Vec2::new(-1.0, -1.2), c + Vec2::new(-3.8, 1.5), c + Vec2::new(-1.0, 4.2)], st));
         }
@@ -1678,7 +1760,7 @@ impl Ui {
         let resp = ed.add(
             egui::TextEdit::singleline(&mut self.add_input)
                 .font(f_reg(14.0))
-                .hint_text(RichText::new(lang_t(&self.locale, "dialog.add_task")).color(MUTED))
+                .hint_text(RichText::new(lang_t(&self.locale, "dialog.add_task")).color(self.palette.muted))
                 .frame(false)
                 .desired_width(input.width())
                 .char_limit(200),
@@ -1722,9 +1804,8 @@ impl Ui {
         let art_rect = Rect::from_min_size(Pos2::new(r.left() + 16.0, r.top() + 10.0), Vec2::splat(54.0));
         let art_pivot = art_rect.min + Vec2::new(27.0, 48.6);
         let px = px_for(ctx, 54.0);
-        for (li, layer) in art::SCENE_ART[idx].iter().enumerate() {
-            let svg = art::scene_layer_svg(layer.svg);
-            let Some(tex) = svg_texture(ctx, &format!("scene{idx}-{li}"), svg.as_bytes(), px) else { continue };
+        let scene_name = art::SCENE_ART[idx];
+        if let Some(tex) = svg_texture(ctx, scene_name, icons_svg(scene_name), px, egui::TextureOptions::NEAREST) {
             fx::paint_tex_pivot(&clip, tex.id(), art_rect, art_pivot, 0.0, Vec2::new(0.0, sw_dy), Vec2::splat(sw_sc), fade(Color32::WHITE, sw_alpha));
         }
 
@@ -1759,18 +1840,18 @@ impl Ui {
         }
 
         // the mark crossfades while the rest of the scene switches
-        let mark_c = Pos2::new(r.right() - 16.0 - 9.0, r.bottom() - 10.0 - 11.0);
+        let mark_c = Pos2::new(r.right() - 16.0 - 9.0, r.center().y);
         let mark_q = ((t - self.scene_swap_t) / 0.6).clamp(0.0, 1.0) as f32;
         if mark_q < 1.0 && self.scene_prev != idx {
-            icon_at(&clip, ctx, SCENES[self.scene_prev].mark, mark_c, 18.0, 1.0, 0.0, 1.0 - mark_q);
+            icon_at(&clip, ctx, SCENES[self.scene_prev].mark, mark_c, 18.0, 0, 1.0, 0.0, 1.0 - mark_q, egui::TextureOptions::NEAREST);
         }
-        icon_at(&clip, ctx, sc.mark, mark_c, 18.0, 1.0, 0.0, mark_q);
+        icon_at(&clip, ctx, sc.mark, mark_c, 18.0, 0, 1.0, 0.0, mark_q, egui::TextureOptions::NEAREST);
 
         for h in &self.hearts {
             let q = ((t - h.t0) / 1.4) as f32;
             if (0.0..1.0).contains(&q) {
                 let e = ease(q);
-                icon_at(&clip, ctx, h.icon, Pos2::new(r.left() + h.x, r.bottom() - 8.0 - h.size / 2.0 - 50.0 * e), h.size, 1.0 + 0.3 * e, 0.0, 1.0 - e);
+                icon_at(&clip, ctx, h.icon, Pos2::new(r.left() + h.x, r.bottom() - 8.0 - h.size / 2.0 - 50.0 * e), h.size, 0, 1.0 + 0.3 * e, 0.0, 1.0 - e, egui::TextureOptions::NEAREST);
             }
         }
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
@@ -1795,7 +1876,7 @@ impl Ui {
         let r = Rect::from_center_size(Pos2::new(card.center().x, ctx.screen_rect().bottom() - 26.0 - 18.0 + (1.0 - e) * 20.0), Vec2::new(w, 36.0));
         let mut pp = p.clone();
         pp.set_opacity(a);
-        pp.rect_filled(r, Rounding::same(10.0), INK);
+        pp.rect_filled(r, Rounding::same(10.0), hex("#1A1A1A"));
         txt(&pp, Pos2::new(r.left() + 14.0, r.center().y), Align2::LEFT_CENTER, &text, f_reg(12.5), Color32::WHITE);
         if has_undo {
             let ur = Rect::from_min_max(Pos2::new(r.right() - 12.0 - (uw - 12.0) - 4.0, r.top()), Pos2::new(r.right() - 8.0, r.bottom()));
@@ -1809,6 +1890,18 @@ impl Ui {
 }
 
 // ------------------------------------------------------------------ drawing: detail panel
+/// Distance from the glyph origin to the first inked pixel of `s` (the font's left side bearing).
+/// Used to align the *visible* left edge of differently sized texts.
+fn ink_bearing(ui: &egui::Ui, s: &str, font: FontId) -> f32 {
+    let g = ui.fonts(|f| f.layout_no_wrap(s.to_string(), font, Color32::WHITE));
+    g.rows.first().and_then(|r| r.glyphs.first()).filter(|gl| !gl.uv_rect.is_nothing()).map_or(0.0, |gl| gl.uv_rect.offset.x.max(0.0))
+}
+
+/// Left edge of a property icon's ink, in its 24-unit grid (includes half the stroke width).
+fn prop_icon_ink_left(kind: u8) -> f32 {
+    if kind == 3 { 4.2 } else { 2.7 }
+}
+
 fn prop_icon(p: &egui::Painter, kind: u8, c: Pos2, col: Color32) {
     let k = 17.0 / 24.0;
     let at = |x: f32, y: f32| c + Vec2::new((x - 12.0) * k, (y - 12.0) * k);
@@ -1857,9 +1950,23 @@ impl Ui {
         let mut dp = p.clone();
         dp.multiply_opacity(e);
         let round = if side == Side::Left { Rounding { nw: 0.0, ne: 14.0, sw: 17.0, se: 0.0 } } else { Rounding { nw: 14.0, ne: 0.0, sw: 0.0, se: 17.0 } };
-        dp.rect_filled(col, round, PANEL);
-        let edge = if side == Side::Left { col.right() } else { col.left() };
-        dp.line_segment([Pos2::new(edge, col.top()), Pos2::new(edge, col.bottom())], Stroke::new(1.0_f32, LINE_SOFT));
+        dp.rect_filled(col, round, self.palette.panel);
+        {
+            // inner edge + rounded top corner + top edge (the other edges sit on the card's own border)
+            let r = 14.0_f32 - 0.5;
+            let (ex, tx) = if side == Side::Left { (col.right() - 0.5, col.left()) } else { (col.left() + 0.5, col.right()) };
+            let dir = if side == Side::Left { -1.0 } else { 1.0 };
+            let top = col.top() + 0.5;
+            let mut pts = vec![Pos2::new(ex, col.bottom())];
+            let (cx, cy) = (ex + dir * r, top + r);
+            for i in 0..=12 {
+                let a = (i as f32 / 12.0) * std::f32::consts::FRAC_PI_2;
+                // from the vertical edge (angle 0) around to the top edge
+                pts.push(Pos2::new(cx - dir * r * a.cos(), cy - r * a.sin()));
+            }
+            pts.push(Pos2::new(tx, top));
+            dp.add(Shape::line(pts, Stroke::new(1.0_f32, self.palette.line_soft)));
+        }
         let today = self.clock.date;
         let today_iso = self.clock.today_iso();
         let style = self.date_style;
@@ -1875,8 +1982,8 @@ impl Ui {
             let resp = ui.interact(r, bid, Sense::click());
             let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
             let down = fx::tween(ctx, bid.with("p"), pressed_in(ctx, r) && resp.hovered(), 0.15, spring);
-            dp.rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
-            let c = mix(INK2, INK, hov);
+            dp.rect_filled(r, Rounding::same(8.0), fade(self.palette.hover, hov));
+            let c = mix(self.palette.ink2, self.palette.ink, hov);
             if k == 0 {
                 draw_dots3(&dp, r.center(), 16.0 * (1.0 - 0.1 * down), c);
             } else {
@@ -1892,13 +1999,16 @@ impl Ui {
             }
             resp.on_hover_text(if k == 0 { lang_t(&self.locale, "dialog.more") } else { lang_t(&self.locale, "dialog.close") }).on_hover_cursor(egui::CursorIcon::PointingHand);
         }
-        let title_r = Rect::from_min_size(Pos2::new(left, col.top() + 16.0), Vec2::new(more_r.left() - 4.0 - left, 40.0));
+        let title_text = state.task(id).map(|x| x.title.clone()).unwrap_or_default();
+        let title_probe = if title_text.is_empty() { lang_t(&self.locale, "dialog.untitled").to_string() } else { title_text };
+        let title_b = ink_bearing(ui, &title_probe, f_bold(20.0));
+        let title_r = Rect::from_min_max(Pos2::new(left - title_b, col.top() + 16.0), Pos2::new(more_r.left() - 4.0, col.top() + 16.0 + 40.0));
         let mut tui = ui.new_child(egui::UiBuilder::new().max_rect(title_r).layout(egui::Layout::top_down(egui::Align::Min)));
         let mut title_h = 28.0;
         {
             let task = state.task_mut(id).unwrap();
             let mut title = task.title.clone();
-            let r = tui.add(egui::TextEdit::multiline(&mut title).font(f_bold(20.0)).hint_text(RichText::new(lang_t(&self.locale, "dialog.untitled")).color(MUTED)).frame(false).desired_rows(1).desired_width(title_r.width()).char_limit(200).margin(egui::Margin::symmetric(0.0, 2.0)));
+            let r = tui.add(egui::TextEdit::multiline(&mut title).font(f_bold(20.0)).text_color(self.palette.ink).hint_text(RichText::new(lang_t(&self.locale, "dialog.untitled")).color(self.palette.muted)).frame(false).desired_rows(1).desired_width(title_r.width()).char_limit(200).margin(egui::Margin::symmetric(0.0, 2.0)));
             title_h = r.rect.height().max(title_h);
             if r.changed() {
                 let enter = title.contains('\n');
@@ -1920,31 +2030,42 @@ impl Ui {
                 let task = state.task_mut(id).unwrap();
                 let mut desc = task.desc().to_string();
                 ui.add_space(4.0);
-                let r = ui.add(egui::TextEdit::multiline(&mut desc).font(f_reg(13.5)).text_color(INK2).hint_text(RichText::new(lang_t(&self.locale, "dialog.description")).color(MUTED)).frame(false).desired_rows(2).desired_width(cw).char_limit(2000).margin(egui::Margin::ZERO));
+                let probe = if desc.is_empty() { lang_t(&self.locale, "dialog.description").to_string() } else { desc.clone() };
+                let b = ink_bearing(ui, &probe, f_reg(13.5));
+                let cur = ui.cursor().min;
+                let dr = Rect::from_min_size(Pos2::new(cur.x - b, cur.y), Vec2::new(cw + b, 2000.0));
+                let mut dui = ui.new_child(egui::UiBuilder::new().max_rect(dr).layout(egui::Layout::top_down(egui::Align::Min)));
+                let r = dui.add(egui::TextEdit::multiline(&mut desc).font(f_reg(13.5)).text_color(self.palette.ink2).hint_text(RichText::new(lang_t(&self.locale, "dialog.description")).color(self.palette.muted)).frame(false).desired_rows(2).desired_width(cw + b).char_limit(2000).margin(egui::Margin::ZERO));
+                let _ = ui.allocate_exact_size(Vec2::new(cw, r.rect.height()), Sense::hover());
                 if r.changed() {
                     task.desc = Some(desc);
                 }
-                ui.add_space(10.0);
             }
+            // separator between description and properties
+            ui.add_space(16.0);
+            let sep_y = ui.cursor().min.y;
+            ui.painter().line_segment([Pos2::new(left, sep_y), Pos2::new(right, sep_y)], Stroke::new(1.0_f32, self.palette.line_soft));
             // properties
-            ui.add_space(8.0);
+            ui.add_space(14.0);
             let props_top = ui.cursor().min.y;
             let task_snapshot = state.task(id).unwrap().clone();
-            let label = |ui: &mut egui::Ui, kind: u8, name: &str, h: f32, top_pad: f32| -> Rect {
+            // every property row is 38 tall, its icon's ink starts at the content edge and its label at +29
+            let (chip_pad, chip_icon, chip_gap) = (11.0_f32, 10.0_f32, 6.0_f32);
+            let label = |ui: &mut egui::Ui, kind: u8, name: &str, h: f32, _top_pad: f32| -> Rect {
                 let (r, _) = ui.allocate_exact_size(Vec2::new(cw, h), Sense::hover());
-                let c = Pos2::new(r.left() + 8.5, r.top() + top_pad + (if h > 40.0 { 0.0 } else { (h - top_pad * 0.0) / 2.0 - top_pad }));
-                let cc = Pos2::new(c.x, r.top() + if top_pad > 0.0 { top_pad + 14.0 } else { h / 2.0 });
-                prop_icon(ui.painter(), kind, cc, INK2);
-                txt(ui.painter(), Pos2::new(r.left() + 17.0 + 10.0, cc.y), Align2::LEFT_CENTER, name, f_reg(13.5), INK2);
+                let cy = r.top() + 19.0;
+                let k = 17.0 / 24.0;
+                prop_icon(ui.painter(), kind, Pos2::new(r.left() + (12.0 - prop_icon_ink_left(kind)) * k, cy), self.palette.ink2);
+                txt(ui.painter(), Pos2::new(r.left() + 29.0, cy), Align2::LEFT_CENTER, name, f_reg(13.5), self.palette.ink2);
                 r
             };
             let vx = |r: Rect| r.left() + 112.0;
             // status
             let r = label(ui, 0, lang_t(&self.locale, "dialog.status"), 38.0, 0.0);
             {
-                let (bg, fg, dot) = status_colors(task_snapshot.status);
+                let (bg, fg, dot) = status_colors(&self.palette, task_snapshot.status);
                 let text = task_snapshot.status.label(&self.locale);
-                let w = 9.0 + 7.0 + 6.0 + text_width(ui.painter(), text, f_reg(12.5)) + 11.0;
+                let w = chip_pad + chip_icon + chip_gap + text_width(ui.painter(), text, f_reg(12.5)) + chip_pad;
                 let pr = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let resp = ui.interact(pr, ui.id().with("dstatus"), Sense::click());
                 let ph = fx::tween(ctx, ui.id().with("dstatus-h"), resp.hovered(), 0.2, spring);
@@ -1957,8 +2078,8 @@ impl Ui {
                 }
                 let rr = Rect::from_center_size(pr.center(), pr.size() * sc);
                 ui.painter().rect_filled(rr, Rounding::same(7.0), bg);
-                ui.painter().circle_filled(Pos2::new(rr.left() + 9.0 + 3.5, rr.center().y), 3.5, dot);
-                txt(ui.painter(), Pos2::new(rr.left() + 9.0 + 7.0 + 6.0, rr.center().y), Align2::LEFT_CENTER, text, f_reg(12.5), fg);
+                ui.painter().circle_filled(Pos2::new(rr.left() + chip_pad + 3.5, rr.center().y), 3.5, dot);
+                txt(ui.painter(), Pos2::new(rr.left() + chip_pad + chip_icon + chip_gap, rr.center().y), Align2::LEFT_CENTER, text, f_reg(12.5), fg);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     self.popup = Some((Popup::Status(id.to_string()), pr.left_bottom() + Vec2::new(0.0, 4.0)));
                     self.popup_t0 = t;
@@ -1968,22 +2089,22 @@ impl Ui {
             let r = label(ui, 3, lang_t(&self.locale, "dialog.priority"), 38.0, 0.0);
             {
                 let pr_ = task_snapshot.priority();
-                let (bg, fg) = prio_colors(pr_);
+                let (bg, fg) = prio_colors(&self.palette, pr_);
                 let text = pr_.label(&self.locale);
-                let w = 11.0 + 10.0 + 5.0 + text_width(ui.painter(), text, f_semi(12.5)) + 11.0;
+                let w = chip_pad + chip_icon + chip_gap + text_width(ui.painter(), text, f_semi(12.5)) + chip_pad;
                 let cr = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let bid = ui.id().with("dprio");
                 let resp = ui.interact(cr, bid, Sense::click());
                 let ph = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.2, spring);
-                let rr = Rect::from_center_size(cr.center(), cr.size() * (1.0 + 0.05 * ph));
+                let rr = Rect::from_center_size(cr.center(), cr.size() * (1.0 + 0.04 * ph));
                 ui.painter().rect_filled(rr, Rounding::same(13.0), bg);
                 let k = 10.0 / 24.0;
-                let fc = Pos2::new(rr.left() + 11.0 + 5.0, rr.center().y);
+                let fc = Pos2::new(rr.left() + chip_pad + 3.42, rr.center().y);
                 let at = |x: f32, y: f32| fc + Vec2::new((x - 12.0) * k, (y - 12.0) * k);
                 let st = Stroke::new(2.4 * k, fg);
                 ui.painter().add(Shape::line(vec![at(5.0, 21.0), at(5.0, 4.0)], st));
                 ui.painter().add(Shape::line(vec![at(5.0, 4.0), at(16.0, 4.0), at(14.0, 8.0), at(16.0, 12.0), at(5.0, 12.0)], st));
-                txt(ui.painter(), Pos2::new(rr.left() + 11.0 + 10.0 + 5.0, rr.center().y), Align2::LEFT_CENTER, text, f_semi(12.5), fg);
+                txt(ui.painter(), Pos2::new(rr.left() + chip_pad + chip_icon + chip_gap, rr.center().y), Align2::LEFT_CENTER, text, f_semi(12.5), fg);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     self.popup = Some((Popup::Priority(id.to_string()), cr.left_bottom() + Vec2::new(0.0, 4.0)));
                     self.popup_t0 = t;
@@ -1996,15 +2117,16 @@ impl Ui {
                 let empty = val.is_empty();
                 let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else { fmt_date_style(&self.date_fmt, &self.locale, val, today, style) };
                 let overdue = !empty && Date::parse_iso(val).is_some_and(|d| d < today) && task_snapshot.status != Status::Done;
-                let col = if empty { MUTED } else if overdue { PINK } else { ACCENT };
+                let col = if empty { self.palette.muted } else if overdue { self.palette.ink } else { self.palette.accent };
                 let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
-                let w = text_width(ui.painter(), &shown, font.clone()) + 16.0;
-                let br = Rect::from_min_size(Pos2::new(vx(r) - 8.0, r.center().y - 14.0), Vec2::new(w, 28.0));
+                let w = text_width(ui.painter(), &shown, font.clone()) + chip_pad * 2.0;
+                let br = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let bid = ui.id().with("dprop_date");
                 let resp = ui.interact(br, bid, Sense::click());
                 let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
-                ui.painter().rect_filled(br, Rounding::same(7.0), fade(HOVER, hov));
-                txt(ui.painter(), Pos2::new(br.left() + 8.0, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
+                ui.painter().rect_filled(br, Rounding::same(7.0), fade(self.palette.hover, hov));
+                let bear = ink_bearing(ui, &shown, font.clone());
+                txt(ui.painter(), Pos2::new(br.left() + chip_pad - bear, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     let view = Date::parse_iso(val).unwrap_or(today);
                     self.popup = Some((Popup::Date(id.to_string(), Date { d: 1, ..view }), br.left_bottom() + Vec2::new(0.0, 4.0)));
@@ -2016,16 +2138,17 @@ impl Ui {
             {
                 let val = task_snapshot.time();
                 let empty = val.is_empty();
-                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else { fmt_time(&self.date_fmt, val) };
-                let col = if empty { MUTED } else { ACCENT };
+                let shown = if empty { lang_t(&self.locale, "dialog.empty").to_string() } else { fmt_time(&self.date_fmt, &self.locale, val) };
+                let col = if empty { self.palette.muted } else { self.palette.accent };
                 let font = if empty { f_reg(13.5) } else { f_semi(13.5) };
-                let w = text_width(ui.painter(), &shown, font.clone()) + 16.0;
-                let br = Rect::from_min_size(Pos2::new(vx(r) - 8.0, r.center().y - 14.0), Vec2::new(w, 28.0));
+                let w = text_width(ui.painter(), &shown, font.clone()) + chip_pad * 2.0;
+                let br = Rect::from_min_size(Pos2::new(vx(r), r.center().y - 13.0), Vec2::new(w, 26.0));
                 let bid = ui.id().with("dprop_time");
                 let resp = ui.interact(br, bid, Sense::click());
                 let hov = fx::tween(ctx, bid.with("h"), resp.hovered(), 0.15, |v| v);
-                ui.painter().rect_filled(br, Rounding::same(7.0), fade(HOVER, hov));
-                txt(ui.painter(), Pos2::new(br.left() + 8.0, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
+                ui.painter().rect_filled(br, Rounding::same(7.0), fade(self.palette.hover, hov));
+                let bear = ink_bearing(ui, &shown, font.clone());
+                txt(ui.painter(), Pos2::new(br.left() + chip_pad - bear, br.center().y), Align2::LEFT_CENTER, &shown, font, col);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     self.popup = Some((Popup::Time(id.to_string()), br.left_bottom() + Vec2::new(0.0, 4.0)));
                     self.popup_t0 = t;
@@ -2039,7 +2162,7 @@ impl Ui {
                 let avail = cw - 112.0;
                 let mut lines = 1;
                 let mut x = 0.0f32;
-                let chip_w: Vec<f32> = tags.iter().map(|tg| text_width(ui.painter(), tg, f_semi(12.5)) + 22.0).collect();
+                let chip_w: Vec<f32> = tags.iter().map(|tg| text_width(ui.painter(), tg, f_semi(12.5)) + chip_pad * 2.0).collect();
                 for w in chip_w.iter().chain(std::iter::once(&70.0)) {
                     if x > 0.0 && x + w > avail {
                         lines += 1;
@@ -2047,12 +2170,12 @@ impl Ui {
                     }
                     x += w + 6.0;
                 }
-                let h = (lines as f32 * 32.0 + 12.0).max(38.0);
+                let h = (lines as f32 * 32.0 + 6.0).max(38.0);
                 let (r, _) = ui.allocate_exact_size(Vec2::new(cw, h), Sense::hover());
-                prop_icon(ui.painter(), 4, Pos2::new(r.left() + 8.5, r.top() + 5.0 + 17.0), INK2);
-                txt(ui.painter(), Pos2::new(r.left() + 27.0, r.top() + 5.0 + 17.0), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.tags"), f_reg(13.5), INK2);
+                prop_icon(ui.painter(), 4, Pos2::new(r.left() + (12.0 - prop_icon_ink_left(4)) * (17.0 / 24.0), r.top() + 19.0), self.palette.ink2);
+                txt(ui.painter(), Pos2::new(r.left() + 29.0, r.top() + 19.0), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.tags"), f_reg(13.5), self.palette.ink2);
                 let _ = row_top;
-                let (mut x, mut y) = (vx(r), r.top() + 5.0 + 4.0);
+                let (mut x, mut y) = (vx(r), r.top() + 6.0);
                 let mut remove: Option<usize> = None;
                 for (i, tg) in tags.iter().enumerate() {
                     let w = chip_w[i];
@@ -2069,7 +2192,8 @@ impl Ui {
                     let (bg, fg) = tag_color(tg);
                     let rr = Rect::from_center_size(cr.center(), cr.size() * sc);
                     ui.painter().rect_filled(rr, Rounding::same(13.0), hex(bg));
-                    txt(ui.painter(), Pos2::new(rr.left() + 11.0 * sc, rr.center().y), Align2::LEFT_CENTER, tg, f_semi(12.5 * sc), hex(fg));
+                    let bear = ink_bearing(ui, tg, f_semi(12.5));
+                    txt(ui.painter(), Pos2::new(rr.left() + (chip_pad - bear) * sc, rr.center().y), Align2::LEFT_CENTER, tg, f_semi(12.5 * sc), hex(fg));
                     if resp.on_hover_text(lang_t(&self.locale, "dialog.click_to_remove")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         remove = Some(i);
                     }
@@ -2081,7 +2205,19 @@ impl Ui {
                 }
                 let ir = Rect::from_min_size(Pos2::new(x, y), Vec2::new(140.0, 26.0));
                 let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(ir).layout(egui::Layout::left_to_right(egui::Align::Center)));
-                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_tag")).color(MUTED)).frame(false).desired_width(140.0).char_limit(24).margin(egui::Margin::symmetric(4.0, 0.0)));
+                let resp = ed.add(egui::TextEdit::singleline(&mut self.tag_input).font(f_reg(12.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_tag")).color(self.palette.muted)).frame(false).desired_width(140.0).char_limit(24).margin(egui::Margin::symmetric(chip_pad, 0.0)));
+                if resp.changed() && self.tag_input.chars().any(char::is_whitespace) {
+                    // a tag never contains spaces: whitespace commits what was typed (trimmed)
+                    let raw = std::mem::take(&mut self.tag_input);
+                    let ends_ws = raw.chars().last().is_some_and(char::is_whitespace);
+                    let mut words: Vec<&str> = raw.split_whitespace().collect();
+                    let rest = if ends_ws { "" } else { words.pop().unwrap_or("") };
+                    for wd in words {
+                        state.add_tag(id, wd);
+                    }
+                    self.tag_input = rest.to_string();
+                    resp.request_focus();
+                }
                 let enter = resp.lost_focus() && ctx.input(|i| i.key_pressed(Key::Enter));
                 let comma = resp.has_focus() && self.tag_input.ends_with(',');
                 if (enter || comma) && !todo_app::js::js_trim(&self.tag_input).is_empty() {
@@ -2100,7 +2236,7 @@ impl Ui {
             }
             let props_bottom = ui.cursor().min.y + 14.0;
             ui.add_space(14.0);
-            ui.painter().line_segment([Pos2::new(left, props_bottom), Pos2::new(right, props_bottom)], Stroke::new(1.0_f32, LINE_SOFT));
+            ui.painter().line_segment([Pos2::new(left, props_bottom), Pos2::new(right, props_bottom)], Stroke::new(1.0_f32, self.palette.line_soft));
             let _ = props_top;
 
             // subtasks
@@ -2108,8 +2244,8 @@ impl Ui {
             let n_done = task_now.subtasks.iter().filter(|s| s.done).count();
             ui.add_space(16.0);
             let (hr, _) = ui.allocate_exact_size(Vec2::new(cw, 22.0), Sense::hover());
-            txt(ui.painter(), Pos2::new(hr.left(), hr.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.subtasks"), f_semi(14.5), INK);
-            txt(ui.painter(), Pos2::new(hr.right(), hr.center().y), Align2::RIGHT_CENTER, &format!("{} / {}", n_done, task_now.subtasks.len()), f_reg(12.5), MUTED);
+            txt(ui.painter(), Pos2::new(hr.left(), hr.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.subtasks"), f_semi(14.5), self.palette.ink);
+            txt(ui.painter(), Pos2::new(hr.right(), hr.center().y), Align2::RIGHT_CENTER, &format!("{} / {}", n_done, task_now.subtasks.len()), f_reg(12.5), self.palette.muted);
             ui.add_space(6.0);
             let mut del_sub: Option<usize> = None;
             let mut toggle_sub: Option<usize> = None;
@@ -2123,24 +2259,24 @@ impl Ui {
                 let rr = rr.translate(Vec2::new(0.0, (1.0 - en) * 8.0));
                 let rid = ui.id().with(("sub", &s.id));
                 let hov = fx::tween(ctx, rid.with("h"), pointer_in(ctx, rr), 0.15, |v| v);
-                sp.rect_filled(rr, Rounding::same(8.0), fade(HOVER, hov));
+                sp.rect_filled(rr, Rounding::same(8.0), fade(self.palette.hover, hov));
                 let cc = Pos2::new(rr.left() + 6.0 + 9.0, rr.center().y);
                 let chk = ui.interact(Rect::from_center_size(cc, Vec2::splat(22.0)), rid.with("c"), Sense::click());
                 let dt = fx::tween(ctx, rid.with("d"), s.done, 0.2, |v| v);
                 let tk = fx::tween(ctx, rid.with("t"), s.done, 0.3, ease);
                 let br = Rect::from_center_size(cc, Vec2::splat(18.0));
-                sp.rect_filled(br, Rounding::same(5.0), mix(PANEL, GREEN, dt));
-                sp.rect_stroke(br.shrink(0.8), Rounding::same(5.0), Stroke::new(1.6_f32, mix(hex("#CFCBC2"), GREEN, dt.max(if chk.hovered() { 1.0 } else { 0.0 }))));
+                sp.rect_filled(br, Rounding::same(5.0), mix(self.palette.panel, self.palette.green, dt));
+                sp.rect_stroke(br.shrink(0.8), Rounding::same(5.0), Stroke::new(1.6_f32, mix(hex("#CFCBC2"), self.palette.green, dt.max(if chk.hovered() { 1.0 } else { 0.0 }))));
                 draw_tick(&sp, cc, 11.0, tk, 1.4, Color32::WHITE);
                 let tx = cc.x + 9.0 + 11.0;
-                let col = mix(INK, MUTED, dt);
+                let col = mix(self.palette.ink, self.palette.muted, dt);
                 let text_max = rr.right() - 6.0 - 22.0 - 6.0 - tx;
                 let shown = ellipsize(&sp, &s.text, f_reg(13.5), text_max);
                 // editable text: a borderless field over the label
                 let er = Rect::from_min_max(Pos2::new(tx, rr.top() + 4.0), Pos2::new(tx + text_max, rr.bottom() - 4.0));
                 let mut text = s.text.clone();
                 let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(er).layout(egui::Layout::left_to_right(egui::Align::Center)));
-                let r_ed = ed.add(egui::TextEdit::singleline(&mut text).font(f_reg(13.5)).text_color(col).frame(false).desired_width(text_max).margin(egui::Margin::symmetric(2.0, 0.0)));
+                let r_ed = ed.add(egui::TextEdit::singleline(&mut text).font(f_reg(13.5)).text_color(col).frame(false).desired_width(text_max).margin(egui::Margin::ZERO));
                 if r_ed.changed() {
                     if let Some(tk2) = state.task_mut(id) {
                         tk2.subtasks[i].text = text;
@@ -2149,7 +2285,7 @@ impl Ui {
                 let _ = shown;
                 if dt > 0.01 {
                     let wdt = text_width(&sp, &s.text, f_reg(13.5)).min(text_max);
-                    sp.line_segment([Pos2::new(tx + 2.0, rr.center().y), Pos2::new(tx + 2.0 + wdt * dt, rr.center().y)], Stroke::new(1.0_f32, fade(MUTED, 1.0)));
+                    sp.line_segment([Pos2::new(tx, rr.center().y), Pos2::new(tx + wdt * dt, rr.center().y)], Stroke::new(1.0_f32, fade(self.palette.muted, 1.0)));
                 }
                 let dr = Rect::from_center_size(Pos2::new(rr.right() - 6.0 - 11.0, rr.center().y), Vec2::splat(22.0));
                 let dresp = ui.interact(dr, rid.with("x"), Sense::click());
@@ -2157,8 +2293,8 @@ impl Ui {
                     let dh = fx::tween(ctx, rid.with("xh"), dresp.hovered(), 0.15, |v| v);
                     let mut xp = sp.clone();
                     xp.multiply_opacity(hov);
-                    xp.rect_filled(dr, Rounding::same(7.0), fade(PINK_SOFT, dh));
-                    draw_x(&xp, dr.center(), 13.0, 1.1, mix(MUTED, PINK, dh));
+                    xp.rect_filled(dr, Rounding::same(7.0), fade(self.palette.pink_soft, dh));
+                    draw_x(&xp, dr.center(), 13.0, 1.1, mix(self.palette.muted, self.palette.ink, dh));
                 }
                 if dresp.clicked() && hov > 0.5 {
                     del_sub = Some(i);
@@ -2178,10 +2314,10 @@ impl Ui {
             }
             // add subtask
             let (ar, _) = ui.allocate_exact_size(Vec2::new(cw, 36.0), Sense::hover());
-            draw_plus(ui.painter(), Pos2::new(ar.left() + 9.0, ar.center().y), 5.0, 1.4, 0.0, MUTED);
+            draw_plus(ui.painter(), Pos2::new(ar.left() + 9.0, ar.center().y), 5.0, 1.4, 0.0, self.palette.muted);
             let er = Rect::from_min_max(Pos2::new(ar.left() + 29.0, ar.top() + 5.0), Pos2::new(ar.right(), ar.bottom() - 5.0));
             let mut ed = ui.new_child(egui::UiBuilder::new().max_rect(er).layout(egui::Layout::left_to_right(egui::Align::Center)));
-            let r_in = ed.add(egui::TextEdit::singleline(&mut self.sub_input).font(f_reg(13.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_subtask")).color(MUTED)).frame(false).desired_width(er.width()).char_limit(200).margin(egui::Margin::ZERO));
+            let r_in = ed.add(egui::TextEdit::singleline(&mut self.sub_input).id(ui.id().with("sub_input")).font(f_reg(13.5)).hint_text(RichText::new(lang_t(&self.locale, "dialog.add_subtask")).color(self.palette.muted)).frame(false).desired_width(er.width()).char_limit(200).margin(egui::Margin::ZERO));
             if r_in.lost_focus() && ctx.input(|i| i.key_pressed(Key::Enter)) {
                 let v = std::mem::take(&mut self.sub_input);
                 state.add_subtask(id, &v);
@@ -2191,7 +2327,7 @@ impl Ui {
             // notes
             ui.add_space(16.0);
             let (nh, _) = ui.allocate_exact_size(Vec2::new(cw, 22.0), Sense::hover());
-            txt(ui.painter(), Pos2::new(nh.left(), nh.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.notes"), f_semi(14.5), INK);
+            txt(ui.painter(), Pos2::new(nh.left(), nh.center().y), Align2::LEFT_CENTER, lang_t(&self.locale, "dialog.notes"), f_semi(14.5), self.palette.ink);
             ui.add_space(6.0);
             let nid = ui.id().with("notes");
             let nf = fx::tween(ctx, nid.with("f"), ctx.memory(|m| m.has_focus(nid)), 0.2, |v| v);
@@ -2199,7 +2335,7 @@ impl Ui {
             let mut notes = state.task(id).map(|x| x.notes().to_string()).unwrap_or_default();
             let inner_w = cw - 28.0;
             let frame_resp = egui::Frame::none().inner_margin(egui::Margin::symmetric(14.0, 12.0)).show(ui, |ui| {
-                ui.add(egui::TextEdit::multiline(&mut notes).id(nid).font(f_reg(13.5)).text_color(INK2).hint_text(RichText::new("Write anything… ").color(MUTED)).frame(false).desired_rows(3).desired_width(inner_w).char_limit(5000).margin(egui::Margin::ZERO))
+                ui.add(egui::TextEdit::multiline(&mut notes).id(nid).font(f_reg(13.5)).text_color(self.palette.ink2).hint_text(RichText::new(lang_t(&self.locale, "dialog.write_anything")).color(self.palette.muted)).frame(false).desired_rows(3).desired_width(inner_w).char_limit(5000).margin(egui::Margin::ZERO))
             });
             let box_r = Rect::from_min_size(Pos2::new(left, box_top), Vec2::new(cw, frame_resp.response.rect.height().max(80.0)));
             // paint the box behind the field
@@ -2208,7 +2344,7 @@ impl Ui {
             if nf > 0.0 {
                 bg_p.set(layer_shape, Shape::rect_stroke(box_r.expand(2.0), Rounding::same(14.0), Stroke::new(4.0_f32, fade(Color32::from_rgba_unmultiplied(62, 123, 214, 18), nf))));
             }
-            bg_p.rect_stroke(box_r, Rounding::same(12.0), Stroke::new(1.0_f32, mix(LINE_SOFT, hex("#DCE7F5"), nf)));
+            bg_p.rect_stroke(box_r, Rounding::same(12.0), Stroke::new(1.0_f32, mix(self.palette.line_soft, hex("#DCE7F5"), nf)));
             if frame_resp.inner.changed() {
                 if let Some(tk) = state.task_mut(id) {
                     tk.notes = Some(notes);
@@ -2226,7 +2362,7 @@ impl Ui {
                         DateStyle::DayFirst => l.format("%-d %b, %-I:%M %P").to_string(),
                     };
                     let (cr, _) = ui.allocate_exact_size(Vec2::new(cw, 18.0), Sense::hover());
-                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.modified", &[("fmt", &fmt)]), f_reg(11.5), MUTED);
+                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.modified", &[("fmt", &fmt)]), f_reg(11.5), self.palette.muted);
                 }
             }
             if task_now.created_at > 0 {
@@ -2239,7 +2375,7 @@ impl Ui {
                         DateStyle::DayFirst => l.format("%-d %b, %-I:%M %P").to_string(),
                     };
                     let (cr, _) = ui.allocate_exact_size(Vec2::new(cw, 18.0), Sense::hover());
-                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.created", &[("fmt", &fmt)]), f_reg(11.5), MUTED);
+                    txt(ui.painter(), Pos2::new(cr.left(), cr.center().y), Align2::LEFT_CENTER, &lang_tr(&self.locale, "dialog.created", &[("fmt", &fmt)]), f_reg(11.5), self.palette.muted);
                 }
             }
             ui.add_space(20.0);
@@ -2258,28 +2394,28 @@ impl Ui {
         let resp = ui.interact(r, id, if enabled { Sense::click() } else { Sense::hover() });
         let hov = fx::tween(ctx, id.with("h"), resp.hovered() && enabled, 0.12, |v| v);
         let p = ui.painter();
-        p.rect_filled(r, Rounding::same(8.0), fade(if danger { PINK_SOFT } else { HOVER }, hov));
-        let col = if !enabled { fade(MUTED, 0.7) } else if danger { PINK } else { INK };
+        p.rect_filled(r, Rounding::same(8.0), fade(if danger { self.palette.pink_soft } else { self.palette.hover }, hov));
+        let col = if !enabled { fade(self.palette.muted, 0.7) } else if danger { self.palette.ink } else { self.palette.ink };
         if let Some(ic) = icon {
-            icon_at(p, ctx, ic, Pos2::new(r.left() + 10.0 + 9.0, r.center().y), 18.0, 1.0, 0.0, if enabled { 1.0 } else { 0.4 });
+            icon_at(p, ctx, ic, Pos2::new(r.left() + 10.0 + 9.0, r.center().y), 18.0, 0, 1.0, 0.0, if enabled { 1.0 } else { 0.4 }, egui::TextureOptions::NEAREST);
         } else if let Some(d) = dot {
             p.circle_filled(Pos2::new(r.left() + 10.0 + 9.0, r.center().y), 4.0, d);
         }
         txt(p, Pos2::new(r.left() + 10.0 + 18.0 + 10.0, r.center().y), Align2::LEFT_CENTER, label, f_reg(13.5), col);
         if tick {
-            draw_tick(p, Pos2::new(r.right() - 14.0, r.center().y), 14.0, 1.0, 1.9, GREEN);
+            draw_tick(p, Pos2::new(r.right() - 14.0, r.center().y), 14.0, 1.0, 1.9, self.palette.green);
         }
         resp.on_hover_cursor(if enabled { egui::CursorIcon::PointingHand } else { egui::CursorIcon::Default }).clicked() && enabled
     }
 
-    fn m_sep(ui: &mut egui::Ui) {
+    fn m_sep(&self, ui: &mut egui::Ui) {
         let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 9.0), Sense::hover());
-        ui.painter().line_segment([Pos2::new(r.left() + 4.0, r.center().y), Pos2::new(r.right() - 4.0, r.center().y)], Stroke::new(1.0_f32, LINE_SOFT));
+        ui.painter().line_segment([Pos2::new(r.left() + 4.0, r.center().y), Pos2::new(r.right() - 4.0, r.center().y)], Stroke::new(1.0_f32, self.palette.line_soft));
     }
 
-    fn m_label(ui: &mut egui::Ui, text: &str) {
+    fn m_label(&self, ui: &mut egui::Ui, text: &str) {
         let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
-        ui.painter().text(Pos2::new(r.left() + 10.0, r.center().y + 2.0), Align2::LEFT_CENTER, text, f_semi(11.0), MUTED);
+        ui.painter().text(Pos2::new(r.left() + 10.0, r.center().y + 2.0), Align2::LEFT_CENTER, text, f_semi(11.0), self.palette.muted);
     }
 
     fn popup_impl(&mut self, ctx: &egui::Context, state: &mut State, sh: &Shared, t: f64) {
@@ -2291,8 +2427,8 @@ impl Ui {
         let area = egui::Area::new(egui::Id::new("popup")).order(egui::Order::Foreground).fixed_pos(pos + Vec2::new(0.0, (1.0 - e) * -4.0)).constrain(true).show(ctx, |ui| {
             ui.set_opacity(e);
             egui::Frame::popup(ui.style())
-                .fill(PANEL)
-                .stroke(Stroke::new(1.0_f32, LINE))
+                .fill(self.palette.panel)
+                .stroke(Stroke::new(1.0_f32, self.palette.line))
                 .rounding(Rounding::same(14.0))
                 .shadow(egui::epaint::Shadow { offset: Vec2::new(0.0, 10.0), blur: 30.0, spread: 0.0, color: Color32::from_rgba_unmultiplied(40, 30, 10, 36) })
                 .inner_margin(egui::Margin::same(5.0))
@@ -2300,7 +2436,7 @@ impl Ui {
                     ui.spacing_mut().item_spacing = Vec2::ZERO;
                     let menu_w = match &popup {
                         Popup::Settings => 250.0,
-                        Popup::Cat(_) => 204.0,
+                        Popup::Cat(_) => 220.0,
                         Popup::Task(_) => 190.0,
                         Popup::Status(_) | Popup::Priority(_) => 160.0,
                         Popup::Date(..) => 252.0,
@@ -2315,12 +2451,12 @@ impl Ui {
                                 self.acts.push(Act::AutoStart);
                                 close = true;
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("folder"), None, lang_t(&self.locale, "settings.open_folder"), false, false, true) {
                                 self.acts.push(Act::OpenData);
                                 close = true;
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("quit"), None, lang_t(&self.locale, "settings.quit_app"), false, true, true) {
                                 self.acts.push(Act::Quit);
                                 close = true;
@@ -2335,18 +2471,18 @@ impl Ui {
                                 self.rename = Some((id.clone(), name));
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("move-left"), None, lang_t(&self.locale, "settings.move_left"), false, false, !first) {
+                            if self.m_item(ui, ctx, Some("arrow-left"), None, lang_t(&self.locale, "settings.move_left"), false, false, !first) {
                                 self.acts.push(Act::MoveCat(id.clone(), idx - 1));
                                 close = true;
                             }
-                            if self.m_item(ui, ctx, Some("move-right"), None, lang_t(&self.locale, "settings.move_right"), false, false, !last) {
+                            if self.m_item(ui, ctx, Some("arrow-right"), None, lang_t(&self.locale, "settings.move_right"), false, false, !last) {
                                 self.acts.push(Act::MoveCat(id.clone(), idx + 1));
                                 close = true;
                             }
-                            Self::m_sep(ui);
-                            Self::m_label(ui, lang_t(&self.locale, "section.icon"));
-                            let cur = state.category(id).map(|c| normalize_icon(&c.icon).to_string()).unwrap_or_default();
-                            let cell = 30.0;
+                            self.m_sep(ui);
+                            self.m_label(ui, lang_t(&self.locale, "section.icon"));
+                            let cur = state.category(id).map(|c| c.icon.clone()).unwrap_or_default();
+                            let cell = 32.0;
                             let cols = 6;
                             for row in ICONS.chunks(cols) {
                                 ui.horizontal(|ui| {
@@ -2359,11 +2495,11 @@ impl Ui {
                                         let (r, resp) = ui.allocate_exact_size(Vec2::splat(cell), Sense::click());
                                         let hov = fx::tween(ctx, ui.id().with(("ic", *name)), resp.hovered(), 0.15, spring);
                                         if cur == *name {
-                                            ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
+                                            ui.painter().rect_filled(r, Rounding::same(8.0), self.palette.green_soft);
                                         } else if hov > 0.0 {
-                                            ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov.min(1.0)));
+                                            ui.painter().rect_filled(r, Rounding::same(8.0), fade(self.palette.hover, hov.min(1.0)));
                                         }
-                                        icon_at(ui.painter(), ctx, name, r.center(), 19.0, 1.0 + 0.15 * hov, 0.0, 1.0);
+                                        icon_at(ui.painter(), ctx, name, r.center(), 16.0, 0, 1.0 + 0.15 * hov, 0.0, 1.0, egui::TextureOptions::NEAREST);
                                         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                             self.acts.push(Act::CatIcon(id.clone(), name.to_string()));
                                             close = true;
@@ -2371,12 +2507,12 @@ impl Ui {
                                     }
                                 });
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("trash1"), None, lang_t(&self.locale, "settings.clear_completed"), false, false, true) {
                                 self.acts.push(Act::ClearCompleted);
                                 close = true;
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("trash2"), None, lang_t(&self.locale, "settings.delete_list"), false, true, state.categories.len() > 1) {
                                 self.acts.push(Act::DeleteCat(id.clone()));
                                 close = true;
@@ -2384,35 +2520,35 @@ impl Ui {
                         }
                         Popup::Task(id) => {
                             let Some(t_) = state.task(id).cloned() else { return };
-                            if self.m_item(ui, ctx, Some("paper"), None, lang_t(&self.locale, "settings.open_details"), false, false, true) {
+                            if self.m_item(ui, ctx, Some("paper1"), None, lang_t(&self.locale, "settings.open_details"), false, false, true) {
                                 self.acts.push(Act::Open(id.clone()));
                                 close = true;
                             }
-                            Self::m_sep(ui);
-                            Self::m_label(ui, lang_t(&self.locale, "section.status"));
+                            self.m_sep(ui);
+                            self.m_label(ui, lang_t(&self.locale, "section.status"));
                             for s in [Status::Todo, Status::Progress, Status::Done] {
-                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(&self.locale), t_.status == s, false, true) {
+                                if self.m_item(ui, ctx, None, Some(status_colors(&self.palette, s).2), s.label(&self.locale), t_.status == s, false, true) {
                                     self.acts.push(Act::SetStatus(id.clone(), s));
                                     close = true;
                                 }
                             }
-                            Self::m_sep(ui);
-                            Self::m_label(ui, lang_t(&self.locale, "section.priority"));
+                            self.m_sep(ui);
+                            self.m_label(ui, lang_t(&self.locale, "section.priority"));
                             for pr in Priority::ALL {
                                 if self.m_item(ui, ctx, None, Some(rgb(pr.color())), pr.label(&self.locale), t_.priority.as_deref().unwrap_or("none") == pr.as_str(), false, true) {
                                     self.acts.push(Act::SetPriority(id.clone(), pr));
                                     close = true;
                                 }
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("duplicate"), None, lang_t(&self.locale, "dialog.duplicate"), false, false, true) {
                                 self.acts.push(Act::Duplicate(id.clone()));
                                 close = true;
                             }
-                            let others: Vec<(String, String, String)> = state.categories.iter().filter(|c| c.id != t_.cat_id).map(|c| (c.id.clone(), normalize_icon(&c.icon).to_string(), c.name.clone())).collect();
+                            let others: Vec<(String, String, String)> = state.categories.iter().filter(|c| c.id != t_.cat_id).map(|c| (c.id.clone(), c.icon.clone(), c.name.clone())).collect();
                             if !others.is_empty() {
-                                Self::m_sep(ui);
-                                Self::m_label(ui, lang_t(&self.locale, "section.move_to"));
+                                self.m_sep(ui);
+                                self.m_label(ui, lang_t(&self.locale, "section.move_to"));
                                 for (cid, icon, name) in others {
                                     if self.m_item(ui, ctx, Some(&icon), None, &name, false, false, true) {
                                         self.acts.push(Act::MoveTo(id.clone(), cid));
@@ -2420,7 +2556,7 @@ impl Ui {
                                     }
                                 }
                             }
-                            Self::m_sep(ui);
+                            self.m_sep(ui);
                             if self.m_item(ui, ctx, Some("trash2"), None, lang_t(&self.locale, "settings.delete"), false, true, true) {
                                 self.acts.push(Act::Delete(id.clone()));
                                 close = true;
@@ -2429,7 +2565,7 @@ impl Ui {
                         Popup::Status(id) => {
                             let cur = state.task(id).map(|t| t.status).unwrap_or(Status::Todo);
                             for s in [Status::Todo, Status::Progress, Status::Done] {
-                                if self.m_item(ui, ctx, None, Some(status_colors(s).2), s.label(&self.locale), cur == s, false, true) {
+                                if self.m_item(ui, ctx, None, Some(status_colors(&self.palette, s).2), s.label(&self.locale), cur == s, false, true) {
                                     self.acts.push(Act::SetStatus(id.clone(), s));
                                     close = true;
                                 }
@@ -2461,8 +2597,8 @@ impl Ui {
                                     let w = text_width(ui.painter(), label, f_reg(12.5)) + 20.0;
                                     let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 28.0), Sense::click());
                                     let hov = fx::tween(ctx, ui.id().with(("cq", label)), resp.hovered(), 0.15, |v| v);
-                                    ui.painter().rect_filled(r.translate(Vec2::new(0.0, -hov)), Rounding::same(9.0), mix(HOVER, hex("#EAE7E0"), hov));
-                                    txt(ui.painter(), r.center() + Vec2::new(0.0, -hov), Align2::CENTER_CENTER, label, f_reg(12.5), INK);
+                                    ui.painter().rect_filled(r.translate(Vec2::new(0.0, -hov)), Rounding::same(9.0), mix(self.palette.hover, hex("#EAE7E0"), hov));
+                                    txt(ui.painter(), r.center() + Vec2::new(0.0, -hov), Align2::CENTER_CENTER, label, f_reg(12.5), self.palette.ink);
                                     if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                         self.acts.push(Act::SetDate(id.clone(), today.add_days(offset).iso()));
                                         close = true;
@@ -2475,9 +2611,9 @@ impl Ui {
                                 let nav = |ui: &mut egui::Ui, left: bool| -> bool {
                                     let (r, resp) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
                                     if resp.hovered() {
-                                        ui.painter().rect_filled(r, Rounding::same(8.0), HOVER);
+                                        ui.painter().rect_filled(r, Rounding::same(8.0), self.palette.hover);
                                     }
-                                    draw_chevron(ui.painter(), r.center(), 14.0, if left { std::f32::consts::PI } else { 0.0 }, 1.5, INK2);
+                                    draw_chevron(ui.painter(), r.center(), 14.0, if left { std::f32::consts::PI } else { 0.0 }, 1.5, self.palette.ink2);
                                     resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
                                 };
                                 if nav(ui, true) {
@@ -2487,7 +2623,7 @@ impl Ui {
                                 }
                                 let (r, _) = ui.allocate_exact_size(Vec2::new(252.0 - 56.0, 28.0), Sense::hover());
                                 let m_name = self.date_fmt.month_names[view.m.saturating_sub(1) as usize];
-                                txt(ui.painter(), r.center(), Align2::CENTER_CENTER, &format!("{} {}", m_name, view.y), f_semi(13.5), INK);
+                                txt(ui.painter(), r.center(), Align2::CENTER_CENTER, &format!("{} {}", m_name, view.y), f_semi(13.5), self.palette.ink);
                                 if nav(ui, false) {
                                     let (y, m) = if view.m == 12 { (view.y + 1, 1) } else { (view.y, view.m + 1) };
                                     next = Some(Popup::Date(id.clone(), Date { y, m, d: 1 }));
@@ -2502,8 +2638,9 @@ impl Ui {
                                 if q < 1.0 { dir * 16.0 * (1.0 - ease(q)) } else { 0.0 }
                             };
                             let (gr, _) = ui.allocate_exact_size(Vec2::new(252.0, 20.0 + 6.0 * 32.0 + 2.0), Sense::hover());
-                            for (i, d) in ["S", "M", "T", "W", "T", "F", "S"].iter().enumerate() {
-                                txt(ui.painter(), Pos2::new(gr.left() + cellw * (i as f32 + 0.5), gr.top() + 10.0), Align2::CENTER_CENTER, d, f_semi(11.0), MUTED);
+                            for (i, d) in self.date_fmt.abbreviated_weekday_names.iter().enumerate() {
+                                let letter = d.chars().next().unwrap_or('S');
+                                txt(ui.painter(), Pos2::new(gr.left() + cellw * (i as f32 + 0.5), gr.top() + 10.0), Align2::CENTER_CENTER, &letter.to_string(), f_semi(11.0), self.palette.muted);
                             }
                             let first = *view;
                             let start = first.add_days(-(first.weekday() as i64));
@@ -2520,13 +2657,13 @@ impl Ui {
                                 let hov = fx::tween(ctx, cid.with("h"), resp.hovered(), 0.15, spring);
                                 let rr = Rect::from_center_size(r.center(), r.size() * (1.0 + 0.08 * hov));
                                 if sel {
-                                    gp.rect_filled(rr, Rounding::same(9.0), GREEN);
+                                    gp.rect_filled(rr, Rounding::same(9.0), self.palette.green);
                                 } else if is_today {
-                                    gp.rect_stroke(rr.shrink(0.5), Rounding::same(9.0), Stroke::new(1.5_f32, hex("#CFE5D4")));
+                                    gp.rect_stroke(rr.shrink(0.5), Rounding::same(9.0), Stroke::new(1.5_f32, if self.palette.bg == Palette::dark().bg { self.palette.accent } else { hex("#CFE5D4") }));
                                 } else if hov > 0.0 {
-                                    gp.rect_filled(rr, Rounding::same(9.0), fade(HOVER, hov.min(1.0)));
+                                    gp.rect_filled(rr, Rounding::same(9.0), fade(self.palette.hover, hov.min(1.0)));
                                 }
-                                let col = if sel { Color32::WHITE } else if is_today { hex("#3F8454") } else if in_month { INK } else { hex("#CAC7BF") };
+                                let col = if sel { Color32::WHITE } else if is_today { hex("#3F8454") } else if in_month { self.palette.ink } else { hex("#CAC7BF") };
                                 txt(&gp, r.center(), Align2::CENTER_CENTER, &d.d.to_string(), if sel || is_today { f_semi(12.5) } else { f_reg(12.5) }, col);
                                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                     self.acts.push(Act::SetDate(id.clone(), d.iso()));
@@ -2551,7 +2688,7 @@ impl Ui {
                                     ui.set_width(col_w);
                                     ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
                                     let (hr, _) = ui.allocate_exact_size(Vec2::new(col_w, 20.0), Sense::hover());
-                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.hour"), f_semi(12.5), INK);
+                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.hour"), f_semi(12.5), self.palette.ink);
                                     egui::ScrollArea::vertical().id_salt(("time_hour", id)).max_height(220.0).show(ui, |ui| {
                                         ui.set_width(col_w);
                                         for h in 0..24 {
@@ -2560,11 +2697,11 @@ impl Ui {
                                             let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
                                             let hov = fx::tween(ctx, ui.id().with(("th", h)), resp.hovered(), 0.15, |v| v);
                                             if sel {
-                                                ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), self.palette.green_soft);
                                             } else {
-                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(self.palette.hover, hov));
                                             }
-                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { INK });
+                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { self.palette.ink });
                                             if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                                 let new_time = format!("{:02}:{:02}", h, cur_m);
                                                 self.acts.push(Act::SetTime(id.clone(), new_time));
@@ -2577,7 +2714,7 @@ impl Ui {
                                     ui.set_width(col_w);
                                     ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
                                     let (hr, _) = ui.allocate_exact_size(Vec2::new(col_w, 20.0), Sense::hover());
-                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.minute"), f_semi(12.5), INK);
+                                    txt(ui.painter(), hr.center(), Align2::CENTER_CENTER, lang_t(&self.locale, "dialog.minute"), f_semi(12.5), self.palette.ink);
                                     egui::ScrollArea::vertical().id_salt(("time_minute", id)).max_height(220.0).show(ui, |ui| {
                                         ui.set_width(col_w);
                                         for m in (0..60).step_by(5) {
@@ -2586,11 +2723,11 @@ impl Ui {
                                             let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
                                             let hov = fx::tween(ctx, ui.id().with(("tm", m)), resp.hovered(), 0.15, |v| v);
                                             if sel {
-                                                ui.painter().rect_filled(r, Rounding::same(8.0), GREEN_SOFT);
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), self.palette.green_soft);
                                             } else {
-                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(HOVER, hov));
+                                                ui.painter().rect_filled(r, Rounding::same(8.0), fade(self.palette.hover, hov));
                                             }
-                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { INK });
+                                            ui.painter().text(r.center(), Align2::CENTER_CENTER, &v, f_reg(13.0), if sel { hex("#3F8454") } else { self.palette.ink });
                                             if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                                 let new_time = format!("{:02}:{:02}", cur_h, m);
                                                 self.acts.push(Act::SetTime(id.clone(), new_time));
@@ -2607,7 +2744,7 @@ impl Ui {
                             }
                         }
                         Popup::Language => {
-                            Self::m_label(ui, lang_t(&self.locale, "settings.change_language"));
+                            self.m_label(ui, lang_t(&self.locale, "settings.change_language"));
                             ui.centered_and_justified(|ui| {
                                 ui.set_width(200.0);
                                 for (lang, _, display) in todo_app::lang::LANGS {

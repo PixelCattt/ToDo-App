@@ -150,9 +150,6 @@ mod imp {
     pub fn is_visible(h: isize) -> bool {
         unsafe { IsWindowVisible(h as HWND) != 0 }
     }
-    pub fn is_foreground(h: isize) -> bool {
-        unsafe { GetForegroundWindow() as isize == h }
-    }
     pub fn set_topmost(h: isize, on: bool) {
         unsafe {
             let after = if on { HWND_TOPMOST } else { HWND_NOTOPMOST };

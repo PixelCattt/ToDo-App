@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
   <defs>
     <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#5ca475"/>
@@ -13,50 +12,29 @@
       <stop offset="0" stop-color="#70b987"/>
       <stop offset="1" stop-color="#3f9868"/>
     </linearGradient>
-	
-	<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#faf6ed"/>
       <stop offset="1" stop-color="#f2ecdd"/>
     </linearGradient>
     <filter id="tileShadow" x="-15%" y="-15%" width="130%" height="140%">
-      <feGaussianBlur stdDeviation="7"/>
+      <feGaussianBlur stdDeviation="7.279"/>
     </filter>
   </defs>
 
-  <!-- Soft cast shadow and rounded ivory tile -->
-  <rect x="25" y="27" width="462" height="462" rx="96" fill="#b9ad91" opacity=".17" filter="url(#tileShadow)"/>
-  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#tile)" stroke="#eee7d8" stroke-width="10"/>
+  <!-- Rounded Tile -->
+  <rect x="9.7933" y="11.873" width="480.4134" height="480.4134" rx="99.8262" fill="#b9ad91" opacity=".17" filter="url(#tileShadow)"/>
+  <rect x="8.7535" y="8.7535" width="482.4931" height="482.4931" rx="99.8262" fill="url(#tile)" stroke="#eee7d8" stroke-width="17.5"/>
 
-  <!-- Ground shadow -->
-  <ellipse cx="255.5" cy="397.5" rx="110" ry="19.5" fill="#d9d0bc" opacity=".78"/>
-  <ellipse cx="255.5" cy="397" rx="110" ry="19" fill="#ded5c2" opacity=".72"/>
+  <!-- Ground Shadow -->
+  <ellipse cx="249.4801" cy="397.1396" rx="114.3841" ry="20.2772" fill="#d9d0bc" opacity=".78"/>
+  <ellipse cx="249.4801" cy="396.6197" rx="114.3841" ry="19.7573" fill="#ded5c2" opacity=".72"/>
 
   <!-- Stem -->
-  <path d="M245 250
-           C245 242.8 249.7 238 256 238
-           C262.1 238 267 242.8 267 250
-           L267 396.5
-           C267 402.3 262.1 407 256 407
-           C249.8 407 245 402.3 245 396.5 Z"
-        fill="url(#stem)"/>
+  <path d="M 238.5616,243.7609 C 238.5616,236.2739 243.4489,231.2826 250,231.2826 C 256.3431,231.2826 261.4384,236.2739 261.4384,243.7609 L 261.4384,396.0997 C 261.4384,402.1309 256.3431,407.0182 250,407.0182 C 243.5529,407.0182 238.5616,402.1309 238.5616,396.0997 Z" fill="url(#stem)"/>
 
-  <!-- Left leaf -->
-  <path d="M252 291
-           C218 296 179 289 153 266
-           C130 245 117 220 114 194
-           C147 190 180 197 205 214
-           C231 232 246 259 252 291 Z"
-        fill="url(#leftLeaf)"/>
+  <!-- Left Leaf -->
+  <path d="M 245.8406,286.395 C 210.4855,291.5942 169.9311,284.3152 142.8949,260.3986 C 118.9782,238.5616 105.46,212.5652 102.3405,185.5289 C 136.6557,181.3695 170.971,188.6485 196.9674,206.3261 C 224.0036,225.0435 239.6014,253.1196 245.8406,286.395 Z" fill="url(#leftLeaf)"/>
 
-  <!-- Right leaf -->
-  <path d="M255 251
-           C258 222 269 192 290 169
-           C315 144 350 138 393 138
-           C391 178 377 211 351 231
-           C326 250 291 254 255 251 Z"
-        fill="url(#rightLeaf)"/>
-
-  <!-- Small floating accents -->
-  <circle cx="378" cy="120" r="14" fill="#efa0b5"/>
-  <circle cx="410" cy="160" r="8" fill="#f3c45f"/>
+  <!-- Right Leaf -->
+  <path d="M 248.9601,244.8007 C 252.0797,214.6449 263.5181,183.4492 285.3551,159.5325 C 311.3515,133.5362 347.7464,127.297 392.4602,127.297 C 390.3805,168.8913 375.8225,203.2065 348.7863,224.0036 C 322.7899,243.7609 286.395,247.9203 248.9601,244.8007 Z" fill="url(#rightLeaf)"/>
 </svg>
